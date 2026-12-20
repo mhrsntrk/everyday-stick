@@ -1,0 +1,39 @@
+open memo.rec
+sleep 1.5
+shot hw/shots/m/01-rec-idle.png
+key a down
+sleep 2.5
+shot hw/shots/m/02-recording.png
+key a up
+sleep 0.5
+memo rec 2
+sleep 3
+memo ls
+open memo.takes
+shot hw/shots/m/03-takes.png
+key a tap
+sleep 1
+shot hw/shots/m/04-playing.png
+key a tap
+open memo.sync
+shot hw/shots/m/05-sync.png
+open glance.planes
+sleep 2
+shot hw/shots/m/06-planes.png
+open glance.wol
+shot hw/shots/m/07-wol.png
+open glance.ha
+shot hw/shots/m/08-ha.png
+grove.scan
+open grove.scan
+sleep 1
+shot hw/shots/m/09-grove.png
+open grove.sensors
+shot hw/shots/m/10-sensors.png
+open grove.uart
+shot hw/shots/m/11-uart.png
+open grove.cont
+shot hw/shots/m/12-cont.png
+home
+shot hw/shots/m/13-home.png
+stat

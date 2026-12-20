@@ -1,0 +1,22 @@
+night on
+open home
+shot hw/shots/c/n1.png
+open wifi.scan
+sleep 5
+shot hw/shots/c/n2.png
+open utils.timer
+key a tap
+shot hw/shots/c/n3.png
+open utils.db
+sleep 2
+shot hw/shots/c/n4.png
+open ir.tv
+shot hw/shots/c/n5.png
+open notify.list
+notify.inject call Ana_R. x
+sleep 0.5
+shot hw/shots/c/n6.png
+key b hold
+open utils.system
+shot hw/shots/c/n7.png
+home

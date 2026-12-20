@@ -1,0 +1,29 @@
+open wifi.tools
+sleep 6
+key a tap
+sleep 8
+key b tap
+key a tap
+sleep 8
+key b tap
+key a tap
+sleep 28
+shot hw/shots/w/32-trace.png
+back
+key b tap
+key a tap
+sleep 5
+key b tap
+key a tap
+sleep 6
+shot hw/shots/w/33-ip.png
+key b tap
+key a tap
+sleep 25
+shot hw/shots/w/34-speed.png
+wifi.dump
+open wifi.lan
+sleep 50
+shot hw/shots/w/35-lan.png
+home
+stat

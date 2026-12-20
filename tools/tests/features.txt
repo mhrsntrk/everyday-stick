@@ -1,0 +1,55 @@
+# New features: FILES, GPS (fed NMEA, unit UNPLUGGED), OTA view, TRACEROUTE.
+# The GPS step sets the stick clock + RTC to 2026-12-20 10:15:30 UTC; the step after it restores the host clock (sync-time).
+home
+fs ls /fs
+fs ls /fs/ir
+fs rm /fs/../etc
+fs rm /fsx/a
+# FILES: row 0 at /fs is the first dir (ir/ when present); inside, row 0 is "..", row 1 the first entry.
+open utils.files
+shot hw/shots/feat/00-files.png
+key a tap
+shot hw/shots/feat/01-files-dir.png
+key b tap
+key a tap
+shot hw/shots/feat/02-files-view.png
+key a tap
+key a hold
+shot hw/shots/feat/03-files-confirm.png
+key b tap
+shot hw/shots/feat/04-files-cancelled.png
+open grove.gps
+sleep 1
+shot hw/shots/feat/05-gps-nodata.png
+gps feed $GPGGA,,,,,,0,00,,,M,,M,,*66
+gps feed $GNRMC,101530.00,A,4123.10370,N,00210.35000,E,3.4,90.0,201226,,,A*70
+gps feed $GNGGA,101530.00,4123.10370,N,00210.35000,E,1,09,0.9,41.2,M,49.6,M,,*4C
+gps feed $GNRMC,101530.00,A,4123.10370,N,00210.35000,E,3.4,90.0,201226,,,A*79
+shot hw/shots/feat/06-gps-fix.png
+key b tap
+gps feed $GNGGA,101530.00,4123.10370,N,00210.35000,E,1,09,0.9,41.2,M,49.6,M,,*4C
+gps feed $GNRMC,101530.00,A,4123.10370,N,00210.35000,E,3.4,90.0,201226,,,A*79
+shot hw/shots/feat/07-gps-dms.png
+key b tap
+gps feed $GNGGA,101530.00,4123.10370,N,00210.35000,E,1,09,0.9,41.2,M,49.6,M,,*4C
+gps feed $GNRMC,101530.00,A,4123.10370,N,00210.35000,E,3.4,90.0,201226,,,A*79
+key a tap
+time
+home
+sync-time
+ota status
+open utils.system
+key a tap
+sleep 1
+shot hw/shots/feat/08-ota.png
+key b tap
+home
+open wifi.tools
+key b tap
+key b tap
+key a tap
+sleep 28
+wifi.dump
+shot hw/shots/feat/09-trace.png
+home
+stat

@@ -1,0 +1,37 @@
+open utils.timer
+key a tap
+utils.ff 400
+sleep 1.5
+utils.state
+shot hw/shots/utils/30-timer-ring.png
+key a tap
+open utils.tally
+utils.ff reset
+open utils.alarm
+key a tap
+key a tap
+key a tap
+key b tap
+utils.state
+utils.ff reset
+home
+open utils.level
+utils.imu 0 0 1
+sleep 0.5
+utils.state
+utils.imu 0.05 0 1
+sleep 0.5
+utils.state
+shot hw/shots/utils/31-level-off.png
+open utils.dice
+utils.imu 0 0 2.2
+sleep 0.4
+utils.imu 0 0 1
+sleep 1
+utils.state
+open utils.incline
+utils.imu 0 0.5 0.866
+sleep 0.5
+utils.state
+utils.imu off
+home

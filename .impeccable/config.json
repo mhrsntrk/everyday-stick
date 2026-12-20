@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "mockups/screens.html"
+        ],
+        "createdAt": "2026-12-20T15:21:15.309Z",
+        "reason": "agent: screens are authored at 1:1 device pixels for a 135x240 LCD; 11px Departure Mono is the device's native pixel size and is shown zoomed 3x for review"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "mockups/screens.html"
+        ],
+        "createdAt": "2026-12-20T15:27:18.518Z",
+        "reason": "agent: paper ground inherited from Super App DESIGN.md (paper #F3F1EA), which the user pinned as the reference world ('retro feeling like super-app')"
+      }
+    ]
+  }
+}

@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T15:40:41+00:00",
+  "title": "Design System: everyday-stick",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Manual Paper",
+        "canonical": "#F3F1EA",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262522",
+          "#43423E",
+          "#63615C",
+          "#84827D",
+          "#A6A5A0",
+          "#CAC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "console": {
+        "role": "neutral",
+        "displayName": "Console Grey",
+        "canonical": "#CFCBC3",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262521",
+          "#44423D",
+          "#64615A",
+          "#85827B",
+          "#A7A59F",
+          "#CBC9C4",
+          "#F0EEEB"
+        ]
+      },
+      "key": {
+        "role": "neutral",
+        "displayName": "Keycap White",
+        "canonical": "#FBFAF6",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#434240",
+          "#62615E",
+          "#83827F",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1B1B1B",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#55524B",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262521",
+          "#44423D",
+          "#64615A",
+          "#85827B",
+          "#A7A59F",
+          "#CBC9C4",
+          "#F0EEEB"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#D4CFC4",
+        "tonalRamp": [
+          "#0C0B08",
+          "#272520",
+          "#45423B",
+          "#656158",
+          "#868279",
+          "#A8A59D",
+          "#CCC9C3",
+          "#F0EEEA"
+        ]
+      },
+      "orange": {
+        "role": "primary",
+        "displayName": "TE Orange",
+        "canonical": "#00FFFF",
+        "tonalRamp": [
+          "#230000",
+          "#4F0000",
+          "#800A00",
+          "#B41E00",
+          "#DC4A00",
+          "#F57F54",
+          "#FFAE8E",
+          "#FFDDC6"
+        ],
+        "lvgl": "lv_color_hex(0x00FFFF)"
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Signal Red",
+        "canonical": "#FF0000",
+        "tonalRamp": [
+          "#230000",
+          "#500002",
+          "#80000F",
+          "#B5121F",
+          "#DE4442",
+          "#F67A72",
+          "#FFABA2",
+          "#FFDBD3"
+        ]
+      },
+      "red-text": {
+        "role": "secondary",
+        "displayName": "Red Ink",
+        "canonical": "#FF0000",
+        "tonalRamp": [
+          "#200000",
+          "#4A0608",
+          "#78191A",
+          "#AA2E2C",
+          "#D1534D",
+          "#EB837A",
+          "#FFB0A8",
+          "#FFDED8"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Print Green",
+        "canonical": "#2F6B2F",
+        "tonalRamp": [
+          "#020F02",
+          "#102C10",
+          "#244D24",
+          "#3A703A",
+          "#5C925A",
+          "#86B384",
+          "#B2D4B0",
+          "#DFF6DD"
+        ]
+      },
+      "paper-night": {
+        "role": "neutral",
+        "displayName": "Manual Paper (night)",
+        "canonical": "#1C1B19",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252524",
+          "#434240",
+          "#62615F",
+          "#838280",
+          "#A6A5A3",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "console-night": {
+        "role": "neutral",
+        "displayName": "Console Grey (night)",
+        "canonical": "#262522",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262523",
+          "#43423F",
+          "#62615E",
+          "#83827F",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "key-night": {
+        "role": "neutral",
+        "displayName": "Keycap White (night)",
+        "canonical": "#24231F",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#262523",
+          "#43423F",
+          "#62615D",
+          "#83827E",
+          "#A6A5A1",
+          "#CAC9C6",
+          "#EFEEEC"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Ink (night)",
+        "canonical": "#ECE8DF",
+        "tonalRamp": [
+          "#0C0B09",
+          "#262521",
+          "#44423C",
+          "#64615A",
+          "#85827B",
+          "#A7A59F",
+          "#CBC9C4",
+          "#F0EEEB"
+        ]
+      },
+      "soft-night": {
+        "role": "neutral",
+        "displayName": "Soft Ink (night)",
+        "canonical": "#A9A49A",
+        "tonalRamp": [
+          "#0C0B08",
+          "#272520",
+          "#45423B",
+          "#656158",
+          "#868279",
+          "#A8A59D",
+          "#CCC9C3",
+          "#F0EEEA"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Rule (night)",
+        "canonical": "#3A3833",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#262522",
+          "#43423E",
+          "#63615C",
+          "#84827D",
+          "#A7A5A0",
+          "#CAC9C5",
+          "#EFEEEC"
+        ]
+      },
+      "red-text-night": {
+        "role": "secondary",
+        "displayName": "Red Ink (night)",
+        "canonical": "#FF0000",
+        "tonalRamp": [
+          "#1D0104",
+          "#441016",
+          "#6F252C",
+          "#9D3C44",
+          "#C35F64",
+          "#DF8A8C",
+          "#F8B5B6",
+          "#FFE1E1"
+        ]
+      },
+      "green-night": {
+        "role": "secondary",
+        "displayName": "Print Green (night)",
+        "canonical": "#7FBF6A",
+        "tonalRamp": [
+          "#021000",
+          "#102D04",
+          "#244E14",
+          "#3A7126",
+          "#5B9348",
+          "#86B477",
+          "#B2D5A6",
+          "#DEF7D7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display 44",
+        "purpose": "One hero number per instrument screen. LVGL bitmap font, 44px."
+      },
+      "headline": {
+        "displayName": "Headline 22",
+        "purpose": "Launcher names, detail subjects, instrument readouts. LVGL bitmap font, 22px."
+      },
+      "body": {
+        "displayName": "Body 11/13",
+        "purpose": "Multi-line text. LVGL bitmap font, 11px, 7px advance, 13px line."
+      },
+      "label": {
+        "displayName": "Label 11",
+        "purpose": "Chrome, fields, stamps, keycaps. LVGL bitmap font, 11px, 7px advance."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "rec-blink",
+        "value": "500ms step",
+        "purpose": "REC stamp blink while recording."
+      },
+      {
+        "name": "tx-flash",
+        "value": "120ms step",
+        "purpose": "IR TX indicator in the title row on send."
+      },
+      {
+        "name": "boot-stagger",
+        "value": "80ms step",
+        "purpose": "Boot module cells fill as services come up."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "device",
+        "value": "135x240px fixed portrait"
+      }
+    ],
+    "pixelGrid": {
+      "numerals": "3x5 px, 1px gap",
+      "icons": "7x7 px grid (status icons), back chevron 4x5, battery 13x7, rssi bars 11x7",
+      "stroke": "1px",
+      "dash": "1px on, 2px off"
+    },
+    "keyGrammar": {
+      "tap": "filled keycap (ink fill, paper letter)",
+      "hold": "hollow keycap (1px ink outline)",
+      "holdB": "back on every app screen; never an app action",
+      "destructive": "hold A",
+      "callModal": "hold A answer, hold B reject, any tap silences; no back chevron"
+    },
+    "fonts": {
+      "family": "Departure Mono 1.500",
+      "license": "OFL",
+      "source": "mockups/fonts/DepartureMono-1.500/",
+      "sizes": [
+        "11px",
+        "22px",
+        "44px"
+      ],
+      "advanceAt11": "7px"
+    }
+  },
+  "components": [
+    {
+      "name": "Key Strip",
+      "kind": "nav",
+      "refersTo": "key-strip",
+      "description": "Bottom 17px band on every screen naming what A and B do now; filled keycap = tap, hollow = hold.",
+      "html": "<div class=\"ds-ks\"><span class=\"ds-k\"><span class=\"ds-cap\">A</span>OPEN</span><span class=\"ds-k\">NEXT<span class=\"ds-cap ds-cap-hold\">B</span></span></div>",
+      "css": ".ds-ks{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;line-height:11px;width:135px;height:17px;background:#CFCBC3;color:#1B1B1B;border-top:1px solid #1B1B1B;display:flex;justify-content:space-between;align-items:center;padding:0 4px;box-sizing:border-box}.ds-k{display:inline-flex;align-items:center;gap:3px}.ds-cap{width:11px;height:11px;border-radius:2px;background:#1B1B1B;color:#F3F1EA;display:inline-flex;align-items:center;justify-content:center}.ds-cap-hold{background:transparent;color:#1B1B1B;box-shadow:inset 0 0 0 1px #1B1B1B}"
+    },
+    {
+      "name": "Tap Keycap",
+      "kind": "button",
+      "refersTo": "keycap-tap",
+      "description": "11x11 filled keycap: this key acts on a tap.",
+      "html": "<span class=\"ds-cap\">A</span>",
+      "css": ".ds-cap{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;line-height:11px;width:11px;height:11px;border-radius:2px;background:#1B1B1B;color:#F3F1EA;display:inline-flex;align-items:center;justify-content:center}"
+    },
+    {
+      "name": "Hold Keycap",
+      "kind": "button",
+      "refersTo": "keycap-hold",
+      "description": "11x11 hollow keycap: this key acts on a hold (destructive actions, recording, back on B).",
+      "html": "<span class=\"ds-cap-h\">B</span>",
+      "css": ".ds-cap-h{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;line-height:11px;width:11px;height:11px;border-radius:2px;background:transparent;color:#1B1B1B;box-shadow:inset 0 0 0 1px #1B1B1B;display:inline-flex;align-items:center;justify-content:center}"
+    },
+    {
+      "name": "Status Band",
+      "kind": "nav",
+      "refersTo": "status-band",
+      "description": "Top 13px console band: clock left; radio, memo queue, battery right.",
+      "html": "<div class=\"ds-sb\"><span>14:58</span><span>BLE 78%</span></div>",
+      "css": ".ds-sb{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;line-height:11px;width:135px;height:13px;background:#CFCBC3;color:#1B1B1B;border-bottom:1px solid #1B1B1B;display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 4px;box-sizing:border-box}"
+    },
+    {
+      "name": "Launcher Row",
+      "kind": "custom",
+      "refersTo": "launcher-row",
+      "description": "26px module row: numeral box, 22px name, live value. Selected fills orange with fixed day ink.",
+      "html": "<div class=\"ds-lr\"><span class=\"ds-nb\">01</span><span class=\"ds-nm\">MEMO</span><span class=\"ds-v\">2Q</span></div><div class=\"ds-lr ds-lr-sel\"><span class=\"ds-nb\">03</span><span class=\"ds-nm\">WIFI</span><span class=\"ds-v\">OFF</span></div>",
+      "css": ".ds-lr{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;width:135px;height:26px;display:flex;align-items:center;gap:6px;padding:0 5px 0 4px;box-sizing:border-box;background:#F3F1EA;color:#1B1B1B;border-bottom:1px solid #D4CFC4}.ds-nb{width:15px;height:15px;border:1px solid #1B1B1B;box-sizing:border-box;font-size:7px;line-height:13px;text-align:center}.ds-nm{font-size:22px;line-height:22px}.ds-v{margin-left:auto;font-size:11px;color:#55524B}.ds-lr-sel{background:#00FFFF;color:#1B1B1B}.ds-lr-sel .ds-nb{background:#1B1B1B;color:#00FFFF}.ds-lr-sel .ds-v{color:#1B1B1B}"
+    },
+    {
+      "name": "Title Row",
+      "kind": "custom",
+      "refersTo": "title-row",
+      "description": "18px row under the band: back chevron, orange module badge, name, soft sub-value.",
+      "html": "<div class=\"ds-tt\"><span class=\"ds-bd\">03</span><span>WIFI</span><span class=\"ds-sub\">14 AP</span></div>",
+      "css": ".ds-tt{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;line-height:11px;width:135px;height:18px;display:flex;align-items:center;gap:5px;padding:0 4px;box-sizing:border-box;background:#F3F1EA;color:#1B1B1B;border-bottom:1px solid #1B1B1B}.ds-bd{background:#00FFFF;color:#1B1B1B;width:13px;height:11px;font-size:7px;line-height:11px;text-align:center}.ds-sub{margin-left:auto;color:#55524B}"
+    },
+    {
+      "name": "Stamp",
+      "kind": "chip",
+      "refersTo": "stamp",
+      "description": "1px outlined verdict word; neutral, Red Ink, or Print Green.",
+      "html": "<span class=\"ds-st\">INCOMING</span> <span class=\"ds-st ds-st-r\">REC</span> <span class=\"ds-st ds-st-g\">PASSING</span>",
+      "css": ".ds-st{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;display:inline-block;border:1px solid currentColor;padding:0 2px;line-height:9px;height:11px;border-radius:2px;color:#1B1B1B}.ds-st-r{color:#FF0000}.ds-st-g{color:#2F6B2F}"
+    },
+    {
+      "name": "Alert Banner",
+      "kind": "card",
+      "refersTo": "alert-banner",
+      "description": "The only red fill: tracker alert under the title row.",
+      "html": "<div class=\"ds-al\"><div class=\"ds-al-h\">FOLLOWING</div><div>42 MIN · 3 PLACES</div></div>",
+      "css": ".ds-al{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;line-height:11px;width:135px;height:46px;box-sizing:border-box;background:#FF0000;color:#FBFAF6;padding:5px 4px}.ds-al-h{font-size:22px;line-height:22px;margin-bottom:6px}"
+    },
+    {
+      "name": "Remote Key",
+      "kind": "button",
+      "refersTo": "remote-key",
+      "description": "IR remote keypad cell; cursor key fills orange.",
+      "html": "<div class=\"ds-rk\">VOL-</div><div class=\"ds-rk ds-rk-sel\">VOL+</div>",
+      "css": ".ds-rk{font-family:'Departure Mono',monospace;-webkit-font-smoothing:none;font-size:11px;width:40px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #1B1B1B;border-radius:2px;background:#FBFAF6;color:#1B1B1B;box-sizing:border-box;margin-right:4px}.ds-rk-sel{background:#00FFFF;border-color:#1B1B1B}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Controls Spread",
+    "overview": "**Creative North Star: \"The Controls Spread\"**\n\nThe stick reads as a printed handheld manual come alive: every app is a numbered module with an orange badge, and every screen labels its two physical buttons the way a manual callout labels a control. The ground is warm paper, the drawing is one ink in fixed 1px pixel strokes, and Teenage Engineering orange is the single spot colour that marks the module, the selection, and the live point inside an instrument. Red is reserved for recording and alerts; green for a safe verdict. The whole system is drawn on a 135x240 portrait LCD at 1:1 device pixels and ships through LVGL on ESP-IDF, so every token here is a literal pixel value with no scaling, no anti-aliasing, and no gradient.\n\nDensity is high and fixed. Every app screen is the same sandwich: a 13px status band, an 18px title row, a body, and a 17px key strip. One drawn instrument per module carries the data where data allows (a waveform, a channel histogram, a 25-cell timer grid, a bubble level, a flash-split bar). The world deliberately refuses the category default of hacker-green-on-black terminal menus (Bruce, Nemo, Marauder). A night set inverts the ground for dark rooms using the same dark values as Super App's Handheld Manual system.",
+    "keyCharacteristics": [
+      "One bitmap face, Departure Mono, at exactly 11, 22 and 44 px.",
+      "Paper, console grey, one ink; orange is the only spot colour.",
+      "Fixed chrome: status band, title row with module badge, key strip with keycap callouts.",
+      "Key grammar is visual: filled keycap = tap, hollow keycap = hold.",
+      "1px ink rules, square corners, 2px radius only on keycaps, stamps and remote keys.",
+      "Pixel-drawn icons and 3x5 pixel numerals; no font glyph icons."
+    ],
+    "rules": [
+      {
+        "name": "The One Spot Rule",
+        "body": "Orange marks the module and the one live or selected thing on screen. Never a second orange element competing for the eye inside the body.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Ink On Orange Rule",
+        "body": "Anything drawn on orange uses day ink (#1B1B1B) in both day and night, never the inverting ink token: selected-row text, the selected row's badge box, the level bubble crosshair.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Red Rule",
+        "body": "Red means recording or an alert. The alert banner is the only red fill in the system; everything else red is a stamp, a dot, or a single bar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Sizes Rule",
+        "body": "Only 11, 22 and 44 px exist. No 13, 16 or 33; a size that is not a bitmap font in firmware does not exist in a mockup either.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pixel Numeral Rule",
+        "body": "Module numbers, channel ticks and boot cells use the 3x5 pixel numerals (1px gap), not the font, so they fit inside 13x11 badges and 15x15 boxes.",
+        "section": "typography"
+      },
+      {
+        "name": "The Printed Page Rule",
+        "body": "Nothing floats. No shadows, no gradients, no blur, no translucency; tone and rule do all the separating.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put a key strip with keycap callouts on every screen, so each screen says what both buttons do.",
+      "**Do** draw a hold as a hollow keycap and a tap as a filled one, and keep hold B as back on every app screen.",
+      "**Do** make destructive actions and call answers holds.",
+      "**Do** use only Departure Mono at 11, 22 and 44 px, and the 3x5 pixel numerals for module numbers.",
+      "**Do** keep orange for the module badge, the selection, and the one live mark in an instrument.",
+      "**Do** draw text and strokes on orange in fixed day ink (#1B1B1B) in both day and night.",
+      "**Do** keep every stroke 1px and every corner square except keycaps, stamps and remote keys (2px)."
+    ],
+    "donts": [
+      "**Don't** assign an app action to hold B.",
+      "**Don't** use any type size other than 11, 22 or 44 px, or any second face.",
+      "**Don't** use red for anything but recording and alerts, or fill anything red except the alert banner.",
+      "**Don't** use shadows, gradients, blur or anti-aliased strokes.",
+      "**Don't** use font glyphs or emoji as icons; draw them on the pixel grid.",
+      "**Don't** reach for green-on-black terminal styling."
+    ]
+  }
+}

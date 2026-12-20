@@ -1,0 +1,17 @@
+firmware/build/
+firmware/build-*/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+firmware/components/M5GFX/
+firmware/components/M5Unified/
+hw/backup/
+hw/shots/
+.impeccable/review/
+.impeccable/mocks/
+.DS_Store
+.claude/
+firmware/signing_key.pem
+*.pem
+.impeccable/hook.cache.json

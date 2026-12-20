@@ -1,0 +1,28 @@
+open ir
+shot hw/shots/i/00-menu.png
+open ir.tv
+shot hw/shots/i/01-tv.png
+key b tap
+key b tap
+key a tap
+shot hw/shots/i/02-tv-sent.png
+open ir.ac
+shot hw/shots/i/03-ac.png
+open ir.proj
+shot hw/shots/i/04-proj.png
+open ir.learn
+shot hw/shots/i/05-learn.png
+open ir.decode
+sleep 6
+shot hw/shots/i/06-decode.png
+open ir.timing
+shot hw/shots/i/07-timing.png
+open ir.macro
+shot hw/shots/i/08-macro.png
+open ir.sleep
+shot hw/shots/i/09-sleep.png
+open ir.rooms
+shot hw/shots/i/10-rooms.png
+home
+shot hw/shots/i/11-home.png
+stat

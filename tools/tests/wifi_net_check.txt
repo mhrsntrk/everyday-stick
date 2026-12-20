@@ -1,0 +1,8 @@
+open wifi.check
+sleep 25
+shot hw/shots/w/30-check.png
+key b tap
+sleep 0.5
+shot hw/shots/w/31-check-info.png
+home
+stat

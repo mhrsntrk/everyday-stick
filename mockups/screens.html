@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>everyday-stick · screen mockups</title>
+<style>
+@font-face{font-family:"Departure Mono";src:url("fonts/DepartureMono-1.500/DepartureMono-Regular.woff2") format("woff2");font-display:block}
+:root{
+  --paper:#F3F1EA;--console:#CFCBC3;--key:#FBFAF6;--ink:#1B1B1B;--soft:#55524B;--rule:#D4CFC4;
+  --orange:#FF5B00;--red:#D7262E;--redtext:#A8191F;--green:#2F6B2F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#E6E3DA}
+body{font-family:"Departure Mono",monospace;color:var(--ink);padding:44px;-webkit-font-smoothing:none}
+::selection{background:var(--orange);color:var(--ink)}
+
+/* ---------- board ---------- */
+.board-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:11px;margin-bottom:33px}
+.board-head h1{font-size:44px;line-height:44px;font-weight:400;letter-spacing:0}
+.board-head p{font-size:11px;line-height:13px;color:var(--soft);text-align:right}
+.strip-1x{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:44px;padding:22px;background:var(--paper);border:1px solid var(--ink)}
+.strip-1x .cap1{width:100%;font-size:11px;color:var(--soft);margin-bottom:11px}
+.grid-3x{display:grid;grid-template-columns:repeat(auto-fill,minmax(405px,1fr));gap:44px 33px}
+.cell figcaption{display:flex;gap:11px;align-items:baseline;font-size:22px;line-height:22px;margin-top:14px}
+.cell figcaption b{font-weight:400;background:var(--orange);padding:0 4px}
+.cell figcaption span{font-size:11px;color:var(--soft);line-height:13px}
+.z3{zoom:3;width:135px;outline:1px solid var(--ink)}
+
+/* ---------- screen primitives (1 css px = 1 device px) ---------- */
+.scr{width:135px;height:240px;position:relative;background:var(--paper);color:var(--ink);font:11px/11px "Departure Mono";overflow:hidden}
+.scr.night{--paper:#1C1B19;--console:#262522;--key:#24231F;--ink:#ECE8DF;--soft:#A9A49A;--rule:#3A3833;--redtext:#FF8A8F;--green:#7FBF6A}
+.sb{height:13px;background:var(--console);border-bottom:1px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 4px}
+.sb .r{display:flex;gap:4px;align-items:center}
+.tt{height:18px;display:flex;align-items:center;gap:5px;padding:0 4px;border-bottom:1px solid var(--ink)}
+.tt .nm{font-size:11px;letter-spacing:0}
+.tt .sub{margin-left:auto;color:var(--soft)}
+.bd{background:var(--orange);display:inline-flex;align-items:center;justify-content:center;width:13px;height:11px}
+.ks{position:absolute;left:0;right:0;bottom:0;height:17px;background:var(--console);border-top:1px solid var(--ink);display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.k{display:inline-flex;align-items:center;gap:3px}
+.cap{width:11px;height:11px;border-radius:2px;background:var(--ink);color:var(--paper);display:inline-flex;align-items:center;justify-content:center;line-height:11px}
+.cap.hold{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.body{position:absolute;left:0;right:0;top:32px;bottom:17px}
+.big{font-size:22px;line-height:22px}
+.huge{font-size:44px;line-height:44px}
+.soft{color:var(--soft)}
+.stamp{display:inline-block;border:1px solid currentColor;padding:0 2px;line-height:9px;height:11px;border-radius:2px}
+.stamp.red{color:var(--redtext)}
+.stamp.green{color:var(--green)}
+.hr{height:1px;background:var(--ink)}
+.dash{height:1px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px)}
+svg{display:block;shape-rendering:crispEdges}
+[style*="grid-template-columns:1fr auto"]>:nth-child(even){justify-self:end}
+</style>
+</head>
+<body>
+
+<header class="board-head">
+  <h1>everyday-stick</h1>
+  <p>screen mockups v0.1 · 135×240 px portrait<br>Departure Mono 11/22/44 · pixel icons · A = front key, B = side key</p>
+</header>
+
+<section class="strip-1x" id="strip"><div class="cap1">1:1 DEVICE PIXELS. This is the real size on a monitor; on the stick it is ~14 mm wide.</div></section>
+<section class="grid-3x" id="grid"></section>
+
+<script>
+/* ---------- pixel art ---------- */
+const NUM={0:"111101101101111",1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001010010010",8:"111101111101111",9:"111101111001111"};
+function bits(rows,color,s=1){ // rows: array of strings of 0/1
+  const h=rows.length,w=rows[0].length;let r="";
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==="1")r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));
+  return `<svg width="${w*s}" height="${h*s}" viewBox="0 0 ${w} ${h}" fill="${color}">${r}</svg>`;
+}
+function pnum(n,color="var(--ink)",s=1){ // 3x5 pixel numerals, 1px gap
+  const ds=String(n).split("");const rows=["","","","",""];
+  ds.forEach((d,i)=>{for(let y=0;y<5;y++){rows[y]+=NUM[d].slice(y*3,y*3+3)+(i<ds.length-1?"0":"")}});
+  return bits(rows,color,s);
+}
+const IC={
+  wifi:["0011100","0100010","1001001","0010100","0000000","0001000","0000000"],
+  ble:["0001000","0001100","0101010","0011100","0101010","0001100","0001000"],
+  mic:["0011100","0010100","0010100","0011100","1000001","0111110","0001000"],
+  bell:["0001000","0011100","0011100","0011100","0111110","0000000","0001000"],
+  ir:["1000000","0100100","0010010","1111001","0010010","0100100","1000000"],
+  plane:["0001000","0001000","0011100","1111111","0001000","0011100","0000000"],
+  clock:["0111110","1000001","1001001","1001001","1000101","1000001","0111110"],
+  plug:["0010100","0010100","0111110","0111110","0011100","0001000","0001000"],
+  lock:["0011100","0100010","0100010","1111111","1110111","1110111","1111111"],
+  up:["0001000","0011100","0111110"],
+  back:["0010","0100","1000","0100","0010"],
+  down:["0111110","0011100","0001000"],
+  q:["1111111","1000001","1011101","1011101","1011101","1000001","1111111"],
+};
+const ic=(n,c="var(--ink)",s=1)=>bits(IC[n],c,s);
+function batt(p,charging){ // 13x7
+  const f=Math.round(p/100*9);let rows=[];
+  for(let y=0;y<7;y++){let r="";for(let x=0;x<13;x++){
+    const border=(y===0||y===6)&&x<12||(x===0||x===11)&&y>0&&y<6;const nub=x===12&&y>1&&y<5;const fill=x>1&&x<2+f&&y>1&&y<5;
+    r+=(border||nub||fill)?"1":"0"}rows.push(r)}
+  return bits(rows,p<=15?"var(--red)":"var(--ink)");
+}
+function bars(level,max=4){ // rssi bars 9x7
+  let rows=[];for(let y=0;y<7;y++){let r="";for(let i=0;i<max;i++){const h=2+i*1.67;const on=7-y<=h;r+=(on?(i<level?"11":"10"):"00")+(i<max-1?"0":"")}rows.push(r.slice(0,11))}
+  return bits(rows,"var(--ink)");
+}
+
+/* ---------- chrome ---------- */
+const sb=(o={})=>`<div class="sb"><span>${o.time||"14:58"}</span><span class="r">${o.radio?ic(o.radio):""}${o.q?`<span>${ic("mic")}</span>`:""}${o.extra||""}${batt(o.b??78)}</span></div>`;
+const tt=(n,name,sub="")=>`<div class="tt"><span style="margin-right:-1px">${bits(IC.back,"var(--soft)")}</span><span class="bd">${pnum(n,"#1B1B1B")}</span><span class="nm">${name}</span><span class="sub">${sub}</span></div>`;
+const ks=(a,b,ha,hb)=>`<div class="ks"><span class="k"><span class="cap${ha?" hold":""}">A</span>${a}</span><span class="k">${b}<span class="cap${hb?" hold":""}">B</span></span></div>`;
+
+/* ---------- screens ---------- */
+const S=[];
+
+S.push({n:"00",t:"BOOT",d:"Module cells fill as services come up, 80 ms apart. Hold A at power-on for the safe menu.",h:`
+<div class="scr">
+  <div style="position:absolute;left:11px;top:33px">
+    <div class="big">every</div><div class="big">day-</div><div class="big" style="background:var(--orange);display:inline-block;padding:0 3px;margin-left:-3px">stick</div>
+  </div>
+  <div style="position:absolute;left:11px;top:121px;display:grid;grid-template-columns:repeat(4,22px);gap:4px">
+    ${[1,2,3,4,5,6,7,8].map(i=>`<div style="height:22px;${i<=5?"background:var(--ink)":"border:1px solid var(--ink)"};display:flex;align-items:flex-end;padding:2px">${pnum("0"+i,i<=5?"var(--paper)":"var(--ink)")}</div>`).join("")}
+  </div>
+  <div style="position:absolute;left:11px;top:180px" class="soft">05/08 IR UP</div>
+  <div style="position:absolute;left:11px;bottom:11px;line-height:13px" class="soft">v0.1.0<br>HOLD A: SAFE MENU</div>
+</div>`});
+
+const MODS=[["01","MEMO","2Q"],["02","NOTIFY","3"],["03","WIFI","OFF"],["04","BLE","OFF"],["05","IR","TV"],["06","GLANCE","4"],["07","UTILS","22"],["08","GROVE","--"]];
+const launcher=(night)=>`
+<div class="scr${night?" night":""}">
+  ${sb({q:1})}
+  <div style="position:absolute;top:14px;left:0;right:0">
+  ${MODS.map(([n,name,info],i)=>{const sel=i===2;return `
+    <div style="height:26px;display:flex;align-items:center;gap:6px;padding:0 5px 0 4px;${sel?"background:var(--orange);color:#1B1B1B":""};${i<7?"border-bottom:1px solid var(--rule)":""}">
+      <span style="width:15px;height:15px;display:flex;align-items:center;justify-content:center;${sel?"background:#1B1B1B":"border:1px solid var(--ink)"}">${pnum(n,sel?"#FF5B00":"var(--ink)")}</span>
+      <span class="big">${name}</span>
+      <span style="margin-left:auto;${sel?"":"color:var(--soft)"}">${info}</span>
+    </div>`}).join("")}
+  </div>
+  ${ks("OPEN","NEXT")}
+</div>`;
+S.push({n:"01",t:"LAUNCHER",d:"Eight modules, one screen, no scrolling. Right column is live: queued memos, unread, radio state.",h:launcher(false)});
+
+S.push({n:"--",t:"STATUS BAR",d:"Always 13 px. Filled key = tap, hollow = hold; hold B goes back on every app screen, so no app puts its own action on hold B (a call has no back). Left: clock. Right: active radio, memo queue, battery. Red battery under 15%.",h:`
+<div class="scr">
+  ${[
+    ["IDLE",sb({})],
+    ["WI-FI BURST",sb({radio:"wifi"})],
+    ["BLE LINKED",sb({radio:"ble"})],
+    ["MEMO QUEUED",sb({q:1})],
+    ["CHARGING",sb({extra:ic("plug"),b:64})],
+    ["LOW",sb({b:12,time:"23:40"})],
+  ].map(([l,h])=>`<div style="padding:6px 0 2px 4px" class="soft">${l}</div>${h}`).join("")}
+  ${ks("TAP","HOLD",false,true)}
+</div>`});
+
+const wave=[2,3,5,8,6,10,14,9,12,18,22,16,11,15,20,24,17,12,8,13,19,23,15,10,6,9,14,11,7,4,6,9,12,8];
+S.push({n:"01",t:"MEMO · REC",d:"Hollow key = hold. Hold A to record, release to save; REC blinks at 500 ms. Works offline; the queue uploads on a known network.",h:`
+<div class="scr">
+  ${sb({q:1})}
+  ${tt("01","MEMO",`<span class="stamp red">REC</span>`)}
+  <div class="body">
+    <div class="soft" style="position:absolute;left:4px;top:8px">TAKE 03</div>
+    <div class="huge" style="position:absolute;left:4px;top:22px">0:14</div>
+    <div style="position:absolute;left:4px;right:4px;top:84px;height:28px;display:flex;align-items:center;gap:1px">
+      ${wave.map((v,i)=>`<i style="display:block;width:2px;height:${v}px;background:${i===wave.length-1?"var(--red)":"var(--ink)"}"></i>`).join("")}
+    </div>
+    <div class="soft" style="position:absolute;left:4px;top:118px">RELEASE: SAVE</div>
+    <div class="dash" style="position:absolute;left:4px;right:4px;top:134px"></div>
+    <div style="position:absolute;left:4px;right:4px;top:142px;display:grid;grid-template-columns:1fr auto;row-gap:4px;column-gap:7px">
+      <span class="soft">QUEUE</span><span>2 TAKES</span>
+      <span class="soft">FREE</span><span>3.2 MB</span>
+      <span class="soft">UPLOAD</span><span>ON WI-FI</span>
+    </div>
+  </div>
+  ${ks("REC","TAKES",true,false)}
+</div>`});
+
+S.push({n:"02",t:"NOTIFY",d:"iPhone notifications over BLE (ANCS). One per screen, newest first. Calls get ACCEPT / DECLINE.",h:`
+<div class="scr">
+  ${sb({radio:"ble"})}
+  ${tt("02","NOTIFY","1/3")}
+  <div class="body" style="padding:8px 4px 0">
+    <div style="display:flex;justify-content:space-between"><span class="stamp">MESSAGES</span><span class="soft">2M</span></div>
+    <div class="big" style="margin-top:9px">Ana R.</div>
+    <div style="margin-top:8px;line-height:13px">Landed at IST.<br>Taxi queue long,<br>see you at the<br>hotel ~19:30?</div>
+    <div class="dash" style="margin-top:12px"></div>
+    <div class="soft" style="margin-top:8px;line-height:13px">NEXT: CALENDAR<br>Client call 16:00</div>
+  </div>
+  ${ks("CLEAR","NEXT",true,false)}
+</div>`});
+
+S.push({n:"02",t:"NOTIFY · CALL",d:"Incoming call. Both answers are holds, so a pocket press never picks up or hangs up. Any tap silences.",h:`
+<div class="scr">
+  ${sb({radio:"ble"})}
+  <div class="tt"><span class="bd">${pnum("02","#1B1B1B")}</span><span class="nm">CALL</span></div>
+  <div class="body" style="padding:8px 4px 0">
+    <span class="stamp">INCOMING</span>
+    <div class="big" style="margin-top:9px">Ana R.</div>
+    <div class="soft" style="margin-top:6px">MOBILE · 0:12</div>
+    <div style="margin-top:14px;display:flex;gap:3px;align-items:flex-end;height:22px">${[6,10,14,18,22,18,14,10,6].map((h,i)=>`<i style="display:block;width:9px;height:${h}px;background:${i===4?"var(--orange)":"var(--ink)"}"></i>`).join("")}</div>
+    <div class="dash" style="margin-top:12px"></div>
+    <div style="margin-top:8px;line-height:13px"><span class="soft">TAP ANY:</span> SILENCE<br><span class="soft">HOLD A:</span> ANSWER<br><span class="soft">HOLD B:</span> REJECT</div>
+  </div>
+  ${ks("ANSWER","REJECT",true,true)}
+</div>`});
+
+const APS=[["Flint-5","6",4,1,""],["HOTEL_GUEST","11",4,0,"TWIN"],["HOTEL_GUEST","11",3,0,""],["Vodafone-8A2","1",3,1,""],["DIRECT-xx","6",2,1,""],["&lt;hidden&gt;","11",1,1,""]];
+const CH=[3,0,0,0,0,4,0,0,0,0,5,0,2];
+S.push({n:"03",t:"WIFI · SCAN",d:"2.4 GHz only. Rows sorted by signal; a duplicated SSID with a different BSSID gets a TWIN stamp.",h:`
+<div class="scr">
+  ${sb({radio:"wifi"})}
+  ${tt("03","WIFI","14 AP")}
+  <div class="body">
+    <div style="height:27px;padding:3px 4px 0;border-bottom:1px solid var(--ink);display:flex;align-items:flex-end;gap:2px">
+      ${CH.map((c,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px"><i style="display:block;width:100%;height:${c*3}px;background:${i===10?"var(--orange)":"var(--ink)"}"></i><span style="height:5px">${[0,5,10,12].includes(i)?pnum(i+1,i===10?"var(--ink)":"var(--soft)"):""}</span></div>`).join("")}
+    </div>
+    ${APS.map(([s,ch,l,lock,flag],i)=>{const sel=i===1;return `
+    <div style="height:24px;padding:2px 4px;${sel?"background:var(--orange);color:#1B1B1B":""};border-bottom:1px solid var(--rule)">
+      <div style="display:flex;justify-content:space-between;align-items:center;height:11px"><span>${s}</span>${flag?`<span class="stamp" style="color:${sel?"#1B1B1B":"var(--redtext)"}">${flag}</span>`:""}</div>
+      <div style="display:flex;gap:6px;align-items:center;height:9px;margin-top:1px;${sel?"":"color:var(--soft)"}"><span>CH${ch.padStart(2,"0")}</span>${bars(l)}${lock?ic("lock",sel?"#1B1B1B":"var(--soft)"):"<span>OPEN</span>"}</div>
+    </div>`}).join("")}
+  </div>
+  ${ks("INFO","NEXT")}
+</div>`});
+
+S.push({n:"04",t:"BLE · TRACKERS",d:"Flags a tracker seen across time and places. IGNORE is a hold on A. Alert is the only red fill in the system.",h:`
+<div class="scr">
+  ${sb({radio:"ble"})}
+  ${tt("04","TRACKERS")}
+  <div style="position:absolute;top:32px;left:0;right:0;height:46px;background:var(--red);color:#FBFAF6;padding:5px 4px">
+    <div class="big">FOLLOWING</div>
+    <div style="margin-top:6px">42 MIN · 3 PLACES</div>
+  </div>
+  <div style="position:absolute;top:84px;left:4px;right:4px">
+    <div style="display:flex;justify-content:space-between"><span>AIRTAG</span><span>··3F:A1</span></div>
+    <div style="margin-top:6px;display:grid;grid-template-columns:1fr auto;row-gap:5px">
+      <span class="soft">RSSI</span><span>-61 dBm</span>
+      <span class="soft">OWNER</span><span>AWAY</span>
+    </div>
+    <div style="margin-top:8px;position:relative;height:22px">
+      <i style="position:absolute;left:3px;right:3px;top:3px;height:1px;background:var(--redtext)"></i>
+      ${["14:16","14:38","14:58"].map((t,i)=>`<div style="position:absolute;top:0;${["left:0","left:46px","right:0"][i]};display:flex;flex-direction:column;align-items:${["flex-start","center","flex-end"][i]};gap:4px"><i style="display:block;width:7px;height:7px;background:var(--red)"></i><span>${t}</span></div>`).join("")}
+    </div>
+    <div class="dash" style="margin-top:9px"></div>
+    <div style="margin-top:7px;display:flex;justify-content:space-between"><span class="soft">+2 NEARBY</span><span class="stamp green">PASSING</span></div>
+  </div>
+  ${ks("IGNORE","FIND",true,false)}
+</div>`});
+
+const keyc=(l,sel,w=1)=>`<div style="grid-column:span ${w};height:26px;border:1px solid var(--ink);border-radius:2px;display:flex;align-items:center;justify-content:center;${sel?"background:var(--orange);border-color:#1B1B1B":"background:var(--key)"}">${l}</div>`;
+S.push({n:"05",t:"IR · TV",d:"B or tilt moves the cursor, A fires. TX flashes 120 ms in the title row. Brand codes cycle until the TV answers.",h:`
+<div class="scr">
+  ${sb({})}
+  ${tt("05","TV",`<span style="display:flex;gap:3px;align-items:center;color:var(--ink)">${ic("ir")}TX</span>`)}
+  <div class="body" style="padding:7px 4px 0">
+    <div style="display:flex;justify-content:space-between"><span>SAMSUNG</span><span class="soft">CODE 2/14</span></div>
+    <div style="margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+      ${keyc("POWER",false,2)}${keyc("MUTE")}
+      ${keyc("VOL+",true)}${keyc("CH+")}${keyc("INPUT")}
+      ${keyc("VOL-")}${keyc("CH-")}${keyc("MENU")}
+      ${keyc("OK",false,3)}
+    </div>
+    <div style="margin-top:9px;display:flex;justify-content:space-between" class="soft"><span>ROOM: HOTEL 312</span></div>
+  </div>
+  ${ks("SEND","MOVE")}
+</div>`});
+
+S.push({n:"06",t:"GLANCE · PLANES",d:"Wake, fetch, show, sleep. Wi-Fi is on only during the fetch. No bearings: the stick has no compass.",h:`
+<div class="scr">
+  ${sb({})}
+  ${tt("06","OVERHEAD","12S")}
+  <div class="body" style="padding:7px 4px 0">
+    <div style="display:flex;gap:4px;align-items:center" class="soft">${ic("plane","var(--soft)")}<span>NEAREST</span></div>
+    <div class="big" style="margin-top:6px">IB3412</div>
+    <div style="margin-top:5px">MAD <span class="soft">→</span> IST</div>
+    <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 0">
+      <span class="soft">DIST</span><span class="soft">ALT</span>
+      <span class="big">4.2</span><span class="big">11.2</span>
+      <span>KM</span><span>KM</span>
+    </div>
+    <div class="dash" style="margin-top:9px"></div>
+    ${[["VY1006","BCN","9.8"],["FR5521","STN","14.1"],["TK1858","IST","21.6"]].map(([f,to,d])=>`<div style="display:flex;justify-content:space-between;margin-top:6px"><span>${f}</span><span class="soft">${to}</span><span>${d}</span></div>`).join("")}
+  </div>
+  ${ks("REFRESH","NEXT")}
+</div>`});
+
+S.push({n:"07",t:"UTILS · TIMER",d:"25 cells, one per minute. Tilt adds or removes minutes before start. RESET is a hold on A; hold B stays back.",h:`
+<div class="scr">
+  ${sb({})}
+  ${tt("07","TIMER","POMO 2/4")}
+  <div class="body" style="padding:7px 4px 0">
+    <div class="soft">FOCUS</div>
+    <div style="margin-top:6px;display:flex;align-items:flex-end;gap:2px"><span class="huge">18</span><span class="big" style="margin-bottom:3px">:42</span></div>
+    <div style="margin-top:11px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px">
+      ${Array.from({length:25},(_,i)=>`<i style="display:block;height:10px;${i<6?"background:var(--ink)":i===6?"background:var(--orange)":"border:1px solid var(--ink)"}"></i>`).join("")}
+    </div>
+    <div style="margin-top:11px;display:flex;justify-content:space-between"><span class="soft">ENDS</span><span>15:17</span></div>
+    <div style="margin-top:5px;display:flex;justify-content:space-between"><span class="soft">THEN</span><span>BREAK 05</span></div>
+  </div>
+  ${ks("RESET","PAUSE",true,false)}
+</div>`});
+
+S.push({n:"07",t:"UTILS · LEVEL",d:"BMI270 tilt, 12 px per degree. Inside the ±0.5° square the stamp turns green FLAT. A holds the reading.",h:`
+<div class="scr">
+  ${sb({})}
+  ${tt("07","LEVEL")}
+  <div class="body">
+    <svg style="position:absolute;left:12px;top:10px" width="111" height="111" viewBox="0 0 111 111">
+      <rect x="0" y="55" width="111" height="1" fill="var(--rule)"/><rect x="55" y="0" width="1" height="111" fill="var(--rule)"/>
+      <rect x="49" y="49" width="13" height="13" fill="none" stroke="var(--ink)" stroke-width="1" transform="translate(.5 .5)"/>
+      ${[-48,-36,-24,-12,12,24,36,48].map(d=>`<rect x="${55+d}" y="104" width="1" height="${d%24?3:6}" fill="var(--ink)"/><rect x="104" y="${55+d}" width="${d%24?3:6}" height="1" fill="var(--ink)"/>`).join("")}
+      <rect x="0" y="0" width="110" height="110" fill="none" stroke="var(--ink)" stroke-width="1" transform="translate(.5 .5)"/>
+      <rect x="44" y="62" width="15" height="15" fill="var(--orange)"/>
+      <rect x="51" y="62" width="1" height="15" fill="#1B1B1B"/><rect x="44" y="69" width="15" height="1" fill="#1B1B1B"/>
+    </svg>
+    <div style="position:absolute;left:4px;right:4px;top:124px;display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:11px;row-gap:3px">
+      <span class="soft">X</span><span class="big" style="text-align:right">-0.3°</span>
+      <span class="soft">Y</span><span class="big" style="text-align:right">+1.2°</span>
+    </div>
+    <div style="position:absolute;left:4px;right:4px;top:177px;display:flex;justify-content:space-between"><span class="soft">FLAT</span><span class="stamp red">OFF 1.2°</span></div>
+  </div>
+  ${ks("FREEZE","AXIS")}
+</div>`});
+
+const seg=[["FW",3.1,"var(--ink)"],["MEMO",1.2,"var(--orange)"],["PCAP",0.4,"var(--red)"],["IR",0.1,"var(--soft)"]];
+S.push({n:"--",t:"SYSTEM",d:"Runtime per radio mode is an estimate until draw is measured on the device. Storage is the 8 MB flash split by owner.",h:`
+<div class="scr">
+  ${sb({})}
+  ${tt("07","SYSTEM","v0.1.0")}
+  <div class="body" style="padding:7px 4px 0">
+    <div class="soft">BATTERY</div>
+    <div style="display:flex;align-items:flex-end;gap:4px;margin-top:5px"><span class="huge">78</span><span class="big" style="margin-bottom:3px">%</span><span class="soft" style="margin-left:auto;margin-bottom:4px">3.98 V</span></div>
+    <div style="margin-top:7px;display:grid;grid-template-columns:1fr auto;row-gap:4px">
+      <span class="soft">IDLE EST</span><span>~2 D</span>
+      <span class="soft">BLE</span><span>~9 H</span>
+      <span class="soft">WI-FI</span><span>~1 H</span>
+    </div>
+    <div class="dash" style="margin-top:9px"></div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between"><span class="soft">FLASH</span><span>4.8/8 MB</span></div>
+    <div style="margin-top:5px;height:9px;border:1px solid var(--ink);display:flex">${seg.map(([l,v,c])=>`<i style="display:block;width:${v/8*100}%;background:${c}"></i>`).join("")}</div>
+    <div style="margin-top:5px;display:flex;gap:6px">${seg.slice(0,3).map(([l,v,c])=>`<span style="display:flex;gap:2px;align-items:center"><i style="display:block;width:5px;height:5px;background:${c}"></i>${l}</span>`).join("")}</div>
+  </div>
+  ${ks("OTA","NEXT")}
+</div>`});
+
+S.push({n:"01",t:"LAUNCHER · NIGHT",d:"Same layout, inverted ground for dark rooms. Orange stays the selection colour.",h:launcher(true)});
+
+/* ---------- render ---------- */
+const strip=document.getElementById("strip"),grid=document.getElementById("grid");
+S.forEach((s,i)=>{
+  strip.insertAdjacentHTML("beforeend",s.h);
+  grid.insertAdjacentHTML("beforeend",`<figure class="cell" data-i="${i}"><div class="z3">${s.h}</div><figcaption><b>${s.n}</b>${s.t}</figcaption><figcaption style="margin-top:6px"><span>${s.d}</span></figcaption></figure>`);
+});
+</script>
+</body>
+</html>

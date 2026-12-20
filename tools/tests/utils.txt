@@ -1,0 +1,70 @@
+home
+open utils
+shot hw/shots/utils/00-menu.png
+open utils.clock
+shot hw/shots/utils/01-clock.png
+open utils.stopwatch
+key a tap
+sleep 1.2
+key b tap
+sleep 0.8
+key b tap
+utils.state
+shot hw/shots/utils/02-stopwatch.png
+open utils.timer
+key a tap
+sleep 1.5
+utils.state
+shot hw/shots/utils/03-timer.png
+key a hold
+open utils.pomo
+shot hw/shots/utils/04-pomo.png
+open utils.alarm
+shot hw/shots/utils/05-alarm.png
+open utils.metro
+shot hw/shots/utils/06-metro.png
+open utils.level
+sleep 0.5
+utils.state
+shot hw/shots/utils/07-level.png
+open utils.incline
+shot hw/shots/utils/08-incline.png
+open utils.steps
+shot hw/shots/utils/09-steps.png
+open utils.db
+sleep 1.5
+utils.state
+shot hw/shots/utils/10-db.png
+open utils.tuner
+sleep 1
+shot hw/shots/utils/11-tuner.png
+open utils.tone
+shot hw/shots/utils/12-tone.png
+open utils.vibe
+sleep 1
+shot hw/shots/utils/13-vibe.png
+open utils.tally
+key a tap
+key a tap
+shot hw/shots/utils/14-tally.png
+open utils.morse
+shot hw/shots/utils/15-morse.png
+open utils.coin
+key a tap
+sleep 1.2
+shot hw/shots/utils/16-coin.png
+open utils.dice
+key a tap
+sleep 1
+shot hw/shots/utils/17-dice.png
+open utils.random
+key a tap
+shot hw/shots/utils/18-random.png
+open utils.torch
+shot hw/shots/utils/19-torch.png
+open utils.screen
+key a tap
+key a tap
+shot hw/shots/utils/20-screen.png
+home
+stat

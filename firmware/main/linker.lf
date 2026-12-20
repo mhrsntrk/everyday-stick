@@ -1,0 +1,13 @@
+# Zero-initialised statics of the firmware and LVGL's heap pool live in PSRAM.
+# Internal RAM is kept for what needs it: Wi-Fi/BLE driver DMA buffers, task stacks, IRAM code.
+# Nothing in libmain is touched by an IRAM ISR or used as a DMA target (drivers keep their own
+# internal bounce buffers), so the extra PSRAM latency is the only cost.
+[mapping:main_extram]
+archive: libmain.a
+entries:
+    * (extram_bss)
+
+[mapping:lvgl_pool_extram]
+archive: liblvgl__lvgl.a
+entries:
+    lv_mem_core_builtin (extram_bss)

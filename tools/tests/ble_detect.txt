@@ -1,0 +1,32 @@
+open ble.spam
+sleep 2
+ble.inject D2:11:22:33:44:01 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:02 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:03 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:04 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:05 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:06 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:07 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:08 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:09 -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:0A -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:0B -60 09FF4C000719010F2000
+ble.inject D2:11:22:33:44:0C -60 09FF4C000719010F2000
+sleep 1.5
+shot hw/shots/b/21-spam.png
+open ble.beacons
+sleep 1
+ble.inject E3:00:00:00:00:01 -65 1AFF4C000215F7826DA64FA24E988024BC5B71E0893E00010002C5
+sleep 1.5
+shot hw/shots/b/22-beacon.png
+open ble.flipper
+sleep 1
+ble.inject E4:80:E1:26:00:01 -55 0D09466C697070657220546573740303823
+sleep 1.5
+shot hw/shots/b/23-flipper.png
+open ble.skimmer
+sleep 1
+ble.inject E5:00:00:00:00:02 -58 060948432D3038
+sleep 1.5
+shot hw/shots/b/24-skimmer.png
+home

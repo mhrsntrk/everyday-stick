@@ -1,0 +1,42 @@
+stat
+open wifi
+shot hw/shots/w/00-menu.png
+open wifi.scan
+sleep 5
+wifi.dump
+shot hw/shots/w/01-scan.png
+key a tap
+sleep 0.5
+shot hw/shots/w/02-apinfo.png
+open wifi.chan
+sleep 5
+shot hw/shots/w/03-chan.png
+open wifi.twin
+sleep 5
+shot hw/shots/w/04-twin.png
+open wifi.deauth
+sleep 4
+shot hw/shots/w/05-deauth.png
+open wifi.crowd
+sleep 4
+shot hw/shots/w/06-crowd.png
+open wifi.flock
+sleep 3
+shot hw/shots/w/07-flock.png
+open wifi.rid
+sleep 3
+shot hw/shots/w/08-rid.png
+open wifi.pcap
+key a hold
+sleep 5
+key a hold
+sleep 0.5
+shot hw/shots/w/09-pcap.png
+pcap ls
+open wifi.qr
+shot hw/shots/w/10-qr.png
+open wifi.hunt
+sleep 4
+shot hw/shots/w/11-hunt.png
+home
+stat

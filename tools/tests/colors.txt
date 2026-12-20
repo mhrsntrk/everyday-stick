@@ -1,0 +1,26 @@
+open home
+shot hw/shots/c/01.png
+open wifi.scan
+sleep 5
+shot hw/shots/c/02.png
+open utils.timer
+key a tap
+shot hw/shots/c/03.png
+open utils.level
+shot hw/shots/c/04.png
+open utils.db
+sleep 2
+shot hw/shots/c/05.png
+open memo.rec
+key a down
+sleep 2
+shot hw/shots/c/06.png
+key a up
+open ir.tv
+shot hw/shots/c/07.png
+open ble.trackers
+sleep 2
+shot hw/shots/c/08.png
+key a hold
+open notify.list
+home

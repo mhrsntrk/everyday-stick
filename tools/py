@@ -1,0 +1,4 @@
+#!/bin/bash
+# Run stick.py with the ESP-IDF python env (has pyserial)
+PY=$(ls -d ~/.espressif/python_env/idf5.5_py*_env/bin/python | head -1)
+exec "$PY" "$(dirname "$0")/stick.py" "$@"

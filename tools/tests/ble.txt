@@ -1,0 +1,53 @@
+open ble.scan
+sleep 6
+ble.dump 8
+shot hw/shots/b/01-scan.png
+open ble.trackers
+sleep 3
+ble.inject C1:22:33:44:55:66 -61 1EFF4C0012191011223344556677889900112233445566778899AABBCC0000
+ble.skew 11
+ble.inject C1:22:33:44:55:66 -61 1EFF4C0012191011223344556677889900112233445566778899AABBCC0000
+ble.skew 11
+ble.inject C1:22:33:44:55:66 -61 1EFF4C0012191011223344556677889900112233445566778899AABBCC0000
+ble.skew 11
+ble.inject C1:22:33:44:55:66 -61 1EFF4C0012191011223344556677889900112233445566778899AABBCC0000
+sleep 1
+shot hw/shots/b/02-trackers.png
+open ble.beacons
+sleep 4
+shot hw/shots/b/03-beacons.png
+open ble.spam
+sleep 2
+shot hw/shots/b/04-spam.png
+open ble.flipper
+sleep 2
+shot hw/shots/b/05-flipper.png
+open ble.skimmer
+sleep 2
+shot hw/shots/b/06-skimmer.png
+open ble.media
+sleep 1
+shot hw/shots/b/07-media.png
+open ble.rid
+sleep 1
+shot hw/shots/b/08-rid.png
+open ble.gatt
+sleep 3
+shot hw/shots/b/09-gatt.png
+notify on
+open notify.list
+sleep 1
+shot hw/shots/b/10-notify-pair.png
+notify.inject msg Ana_R. Landed at IST. Taxi queue long, see you at the hotel ~19:30?
+notify.inject cal Calendar Client call 16:00
+sleep 0.5
+shot hw/shots/b/11-notify.png
+notify.inject call Ana_R. x
+sleep 0.5
+shot hw/shots/b/12-call.png
+key a tap
+key b hold
+sleep 0.5
+home
+shot hw/shots/b/13-home.png
+stat
