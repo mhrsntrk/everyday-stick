@@ -77,6 +77,7 @@ static volatile bool s_free_stale = true;
 void memo_refresh_queue() { g_memo_queue = memo_pending(); g_dirty_status = true; s_free_stale = true; }
 
 bool memo_delete(int num) {
+    if (g_play.playing && g_play.num == num) play_stop();   // LittleFS refuses to unlink an open file
     bool ok = unlink(memo_path(num, "opus")) == 0;
     unlink(memo_path(num, "up"));
     memo_refresh_queue();
