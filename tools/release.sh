@@ -15,8 +15,14 @@ source ~/esp/esp-idf-v5.5.7/export.sh >/dev/null 2>&1
 espsecure.py verify_signature --version 2 --keyfile firmware/signing_key.pem firmware/build/everyday-stick.bin | grep -q "verification successful" \
   || { echo "signature check failed"; exit 1; }
 BIN=firmware/build/everyday-stick.bin
-shasum -a 256 "$BIN" | sed 's#firmware/build/##' > firmware/build/everyday-stick.bin.sha256
+# Full image (bootloader + partition table + OTA data + app) for a first install at offset 0.
+FULL=firmware/build/everyday-stick-full.bin
+(cd firmware/build && esptool.py --chip esp32s3 merge_bin -o everyday-stick-full.bin @flash_args >/dev/null)
+(cd firmware/build && shasum -a 256 everyday-stick.bin everyday-stick-full.bin) > firmware/build/SHA256SUMS
 git tag -a "$TAG" -m "everyday-stick $TAG"
 git push -q origin HEAD "$TAG"
-gh release create "$TAG" "$BIN" firmware/build/everyday-stick.bin.sha256 --title "everyday-stick $TAG" --notes "${NOTES:-Firmware $TAG. Install over the air (SYSTEM > OTA) or over USB (tools/flash.sh).}"
+HOWTO='First install over USB: `esptool.py write_flash 0 everyday-stick-full.bin`. Already installed: SYSTEM > OTA > A on the stick (it fetches everyday-stick.bin).'
+gh release create "$TAG" "$BIN" "$FULL" firmware/build/SHA256SUMS --title "everyday-stick $TAG" --notes "${NOTES:-Firmware $TAG.}
+
+$HOWTO"
 echo "released $TAG"
