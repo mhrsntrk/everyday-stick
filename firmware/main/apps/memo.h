@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#include "memo_adpcm.h"
+#include "memo_opus.h"
 
 #define MEMO_DIR "/fs/memo"
 #define MEMO_MAX_MS 120000

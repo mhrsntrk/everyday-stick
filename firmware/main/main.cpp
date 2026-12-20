@@ -276,6 +276,7 @@ extern "C" void app_main() {
         fflush(stdout);   // #EVT lines from key handlers and ticks reach the host promptly
         power_loop(now);
         battlog_tick(now);
+        notify_keepalive(now);
         // Wait for the next LVGL timer, but poll keys at least every 10 ms (25 ms with the screen off).
         uint32_t wait = off ? 25 : (next < 5 ? 5 : next > 10 ? 10 : next);
         vTaskDelay(pdMS_TO_TICKS(wait));

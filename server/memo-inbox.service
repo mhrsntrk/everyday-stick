@@ -1,0 +1,15 @@
+[Unit]
+Description=everyday-stick memo inbox (upload, whisper.cpp transcript, Markdown note)
+After=network-online.target
+
+[Service]
+Environment=MEMO_TOKEN_FILE=%h/.config/memo-inbox/token
+Environment=MEMO_NOTES_DIR=%h/obsidian-vault/INBOX/Memos
+Environment=MEMO_BIND=0.0.0.0:8770
+ExecStart=/usr/bin/python3 %h/memo-inbox/memo_inbox.py
+Restart=on-failure
+RestartSec=5
+Nice=10
+
+[Install]
+WantedBy=default.target

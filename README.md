@@ -41,8 +41,8 @@ something else.
 | UIFlow (factory firmware) | MicroPython and block programming | everyday-stick is a finished tool, not a programming environment. |
 
 What you give up: no SD card apps, no scripting, no attack features, and support for exactly one
-device. What you get: iPhone notifications and calls over Bluetooth, a voice memo recorder with a
-queued upload, and a battery-first design (light sleep, radios off when no app needs them, a
+device. What you get: iPhone notifications and calls over Bluetooth, a voice memo recorder whose
+memos end up transcribed in your notes, and a battery-first design (light sleep, radios off when no app needs them, a
 battery log you can read back).
 
 ## How it works
@@ -123,7 +123,7 @@ while it downloads.
 
 | # | Module | Apps |
 |---|---|---|
-| 01 | Memo | Record (hold A), takes, sync: ADPCM recordings queued offline and uploaded to your own server |
+| 01 | Memo | Record (hold A), takes, sync: Opus recordings (about 14 minutes fit) queued offline and uploaded to your own server, which transcribes them locally ([server/](server/README.md)) |
 | 02 | Notify | iPhone notifications and calls over ANCS: read, clear, answer or decline a call |
 | 03 | Wi-Fi | Scan, signal hunter, channels, net check (captive portal, DNS hijack, NXDOMAIN rewriting, TLS interception, ARP spoofing), evil twin and deauth watch, LAN scan, net tools (ping, traceroute, DNS, public IP, speed test), pcap capture, crowd meter, Wi-Fi QR, Flock camera watch, drone Remote ID |
 | 04 | BLE | Scan, tracker detector (AirTag, Find My, Tile, DULT), finder, GATT explorer, beacons, BLE spam watch, Flipper detector, skimmer check, media remote (HID volume and playback), Remote ID |
@@ -144,7 +144,8 @@ a battery log on the stick (`batt dump`).
   `cloudflare-dns.com` (DNS over HTTPS) and a few well-known sites for TLS checks; net tools to
   `ipinfo.io` and `speed.cloudflare.com`; planes to `api.adsb.lol` with your saved coordinates;
   the clock to `pool.ntp.org`; updates to this repository's releases. Memo upload, Home Assistant
-  and Wake-on-LAN talk only to addresses you configure.
+  and Wake-on-LAN talk only to addresses you configure; the reference memo server transcribes on
+  your own machine.
 - **Notifications stay on the stick** in RAM and are gone when it restarts. Pairing needs a window
   you open on the stick and a numeric code you confirm by holding a key.
 - **Updates are signed.** An over-the-air image is installed only if it carries an RSA-3072
@@ -196,8 +197,8 @@ Young, and honest about it.
   spam and skimmer detection against injected advertisements; memo recording and playback;
   signed over-the-air updates from GitHub releases with a reboot into the new image.
 - **Built but not yet in daily use:** a full day on battery, IR against real TVs and air
-  conditioners, memo upload (there is no reference server yet, only
-  [the contract](docs/MEMO_UPLOAD.md)), Home Assistant, Grove sensors other than GPS.
+  conditioners, Home Assistant, Grove sensors other than GPS. Memo upload and transcription work
+  end to end on a home network but are new.
 - **One device only.** Pins, the PMIC and the display are StickS3 specific.
 
 Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -217,6 +218,7 @@ the rules that are not style preferences, and the traps this repository has alre
 
 - [docs/APPS.md](docs/APPS.md): writing an app, the UI helpers, system services, memory and power.
 - [docs/MEMO_UPLOAD.md](docs/MEMO_UPLOAD.md): the HTTP contract for a memo upload server.
+- [server/README.md](server/README.md): the reference memo server (whisper.cpp, Markdown notes).
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md): the product brief and the visual system.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release.
 - [SECURITY.md](SECURITY.md): reporting a vulnerability.

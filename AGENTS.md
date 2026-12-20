@@ -78,7 +78,9 @@ grep -aE "^E \(|Guru|abort|assert" /tmp/*.log
 ```
 
 Expected noise: path-guard `ERR` lines from deliberate bad input. Suites must leave settings as
-they found them (one used to turn notifications off and never back on).
+they found them (one used to turn notifications off and never back on), and a suite that records
+a memo sets `memo_auto 0` and deletes its takes (`memo del last`) before anything can upload them
+to a real server.
 
 `sleeptest` on USB can make the stick vanish from USB until replugged; test light sleep on battery
 and read `batt dump` afterwards.

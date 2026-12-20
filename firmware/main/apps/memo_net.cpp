@@ -13,7 +13,7 @@
 SyncStatus g_sync;
 static volatile bool s_queued;
 
-bool memo_url_set() { char u[8]; return cfg_get("memo_url", u, sizeof u) && u[0]; }
+bool memo_url_set() { char u[200]; return cfg_get("memo_url", u, sizeof u) && u[0]; }   // NVS refuses a buffer shorter than the value
 bool memo_sync_active() { return s_queued; }
 
 // Uploads may continue while the user is on the launcher, a module menu or a
@@ -25,15 +25,10 @@ static bool net_allowed() {
 }
 
 // Returns HTTP status (or negative on transport failure).
-static int upload_one(const TakeInfo& ti, const char* url, const char* token, bool as_pcm) {
-    FILE* f = fopen(memo_path(ti.num, "wav"), "rb");
+static int upload_one(const TakeInfo& ti, const char* url, const char* token) {
+    FILE* f = fopen(memo_path(ti.num, "opus"), "rb");
     if (!f) return -10;
-    uint8_t hdr[160];
-    size_t hn = fread(hdr, 1, sizeof hdr, f);
-    WavInfo wi;
-    if (!memo_wav_parse(hdr, hn, wi)) { fclose(f); return -11; }
-    if (wi.format != 0x11) as_pcm = false;
-    uint32_t body_len = as_pcm ? 44 + wi.samples * 2 : ti.bytes;
+    uint32_t body_len = ti.bytes;
 
     esp_http_client_config_t c = {};
     c.url = url;
@@ -49,48 +44,24 @@ static int upload_one(const TakeInfo& ti, const char* url, const char* token, bo
     if (token[0]) { snprintf(auth, sizeof auth, "Bearer %s", token); esp_http_client_set_header(h, "Authorization", auth); }
     snprintf(name, sizeof name, "%03d", ti.num);
     snprintf(ms, sizeof ms, "%u", (unsigned)ti.ms);
-    esp_http_client_set_header(h, "Content-Type", "audio/wav");
+    esp_http_client_set_header(h, "Content-Type", "audio/ogg");
     esp_http_client_set_header(h, "X-Take-Name", name);
     esp_http_client_set_header(h, "X-Take-Duration-Ms", ms);
-    esp_http_client_set_header(h, "X-Take-Format", as_pcm ? "pcm16" : "ima-adpcm");
+    esp_http_client_set_header(h, "X-Take-Format", "opus");
     if (ti.created[0]) esp_http_client_set_header(h, "X-Take-Created", ti.created);
     esp_http_client_set_header(h, "X-Device", "everyday-stick");
 
     int status = -13;
     if (esp_http_client_open(h, (int)body_len) == ESP_OK) {
         bool ok = true;
-        // 4 KB writes (was 512 B): fewer TLS records and fewer socket round trips per take.
-        // PSRAM is fine here: mbedTLS copies into its own record buffer.
+        // 4 KB writes: fewer TLS records and socket round trips. PSRAM is fine, mbedTLS copies it.
         EXT_RAM_BSS_ATTR static uint8_t wbuf[4096];
-        EXT_RAM_BSS_ATTR static uint8_t blk[MEMO_BLOCK];
-        EXT_RAM_BSS_ATTR static int16_t pcm[MEMO_SPB * 2];   // two decoded blocks per write (~4 KB)
-        if (!as_pcm) {
-            fseek(f, 0, SEEK_SET);
-            uint32_t left = body_len;
-            while (ok && left) {
-                size_t n = fread(wbuf, 1, left < sizeof wbuf ? left : sizeof wbuf, f);
-                if (!n) { ok = false; break; }
-                ok = esp_http_client_write(h, (const char*)wbuf, (int)n) == (int)n;
-                left -= n;
-            }
-        } else {
-            uint8_t ph[44];
-            memo_pcm_header(ph, wi.samples, wi.rate);
-            ok = esp_http_client_write(h, (const char*)ph, 44) == 44;
-            fseek(f, wi.data_off, SEEK_SET);
-            uint32_t left = wi.samples;
-            int filled = 0;   // samples waiting in pcm[]
-            while (ok && left && fread(blk, 1, MEMO_BLOCK, f) == MEMO_BLOCK) {
-                adpcm_decode_block(blk, pcm + filled);
-                uint32_t n = left < MEMO_SPB ? left : MEMO_SPB;
-                filled += (int)n; left -= n;
-                if (filled > MEMO_SPB || !left) {   // buffer holds two blocks: flush
-                    ok = esp_http_client_write(h, (const char*)pcm, filled * 2) == filled * 2;
-                    filled = 0;
-                }
-            }
-            if (ok && filled) ok = esp_http_client_write(h, (const char*)pcm, filled * 2) == filled * 2;
-            if (left) ok = false;
+        uint32_t left = body_len;
+        while (ok && left) {
+            size_t n = fread(wbuf, 1, left < sizeof wbuf ? left : sizeof wbuf, f);
+            if (!n) { ok = false; break; }
+            ok = esp_http_client_write(h, (const char*)wbuf, (int)n) == (int)n;
+            left -= n;
         }
         if (ok) {
             esp_http_client_fetch_headers(h);
@@ -104,7 +75,7 @@ static int upload_one(const TakeInfo& ti, const char* url, const char* token, bo
 }
 
 static void sync_job(void*) {
-    static char url[200], token[256], fmtv[8];
+    static char url[200], token[256];
     g_sync.done = 0; g_sync.total = 0; g_sync.http = 0; g_sync.ok = 0; g_sync.fail = 0;
     if (!cfg_get("memo_url", url, sizeof url) || !url[0]) {
         g_sync.st = SY_NOURL; s_queued = false;
@@ -112,8 +83,6 @@ static void sync_job(void*) {
         return;
     }
     if (!cfg_get("memo_token", token, sizeof token)) token[0] = 0;
-    if (!cfg_get("memo_fmt", fmtv, sizeof fmtv)) fmtv[0] = 0;
-    bool as_pcm = !strcmp(fmtv, "pcm");
     bool keep = cfg_num("memo_keep", 1) != 0;
 
     EXT_RAM_BSS_ATTR static TakeInfo takes[64];
@@ -121,8 +90,9 @@ static void sync_job(void*) {
     for (int i = 0; i < n; i++) if (!takes[i].uploaded) takes[pending++] = takes[i];
     g_sync.total = pending;
     if (!pending) { g_sync.st = SY_DONE; s_queued = false; printf("#EVT memo sync done ok=0 fail=0\n"); return; }
-    // Another app may be using BLE; wifi_connect_known would tear it down.
-    if (!net_allowed() || g_radio == R_BLE) { g_sync.st = SY_IDLE; s_queued = false; return; }
+    // Only from the launcher, a module menu or a MEMO screen: then no BLE app is in use, and the background
+    // iPhone link can give the radio up for the few seconds an upload takes (notify_keepalive brings it back).
+    if (!net_allowed()) { g_sync.st = SY_IDLE; s_queued = false; printf("#EVT memo sync deferred\n"); return; }
 
     g_sync.st = SY_CONNECT;
     bool had_wifi = wifi_connected();
@@ -135,7 +105,7 @@ static void sync_job(void*) {
     g_sync.st = SY_SEND;
     for (int i = 0; i < pending; i++) {
         if (!net_allowed() || !wifi_connected()) break;
-        int st = upload_one(takes[i], url, token, as_pcm);
+        int st = upload_one(takes[i], url, token);
         g_sync.http = st;
         printf("#EVT memo upload %03d http=%d\n", takes[i].num, st);
         if (st >= 200 && st < 300) {

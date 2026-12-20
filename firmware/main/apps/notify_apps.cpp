@@ -7,6 +7,7 @@
 #include "cli.h"
 #include "ble_core.h"
 #include "ble_ui.h"
+#include "xmod.h"
 #include <M5Unified.h>
 #include <string.h>
 #include <stdio.h>
@@ -446,6 +447,18 @@ static void render() {
         ui_text(b, 4, 143, bl_clip(nx.title[0] ? nx.title : nx.msg, 18), S11, P.soft);
     } else ui_text(b, 4, 130, "LAST ONE", S11, P.soft);
     nu_keys(false);
+}
+// Wi-Fi apps, glance, OTA and memo uploads take the radio from BLE and drop Wi-Fi when they finish.
+// Without this, notifications stayed off until the NOTIFY screen was opened again.
+void notify_keepalive(uint32_t now) {
+    static uint32_t last = 0;
+    if (!s_notify_on || now - last < 3000) return;
+    last = now;
+    if (g_radio != R_NONE || netjob_busy()) return;
+    const App* a = nav_current();
+    if (a && (!strncmp(a->id, "wifi.", 5) || !strncmp(a->id, "glance.", 7) || !strcmp(a->id, "utils.system"))) return;
+    printf("#EVT notify.resume\n");
+    svc_start();
 }
 static void nu_enter(lv_obj_t* root) {
     ui_title(root, 2, "NOTIFY", "");

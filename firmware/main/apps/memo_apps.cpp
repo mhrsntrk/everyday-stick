@@ -364,7 +364,7 @@ static void sync_render() {
         {"SENT", fmt("%d", g_sync.ok)},
         {"FAILED", fmt("%d", g_sync.fail)},
         {"KEEP", cfg_num("memo_keep", 1) ? "YES" : "DELETE"},
-        {"FORMAT", [] { char f[8]; return (cfg_get("memo_fmt", f, sizeof f) && !strcmp(f, "pcm")) ? "PCM16" : "ADPCM"; }()},
+        {"FORMAT", "OPUS 16K"},
     };
     for (int i = 0; i < 5; i++) {
         ui_text(s_body, 4, 80 + i * 15, rows[i].l, S11, P.soft);
@@ -406,10 +406,10 @@ static void c_memo(int argc, char** argv) {
     }
     if (!strcmp(sub, "get") && argc > 2) {
         int num = atoi(argv[2]);
-        FILE* f = fopen(memo_path(num, "wav"), "rb");
+        FILE* f = fopen(memo_path(num, "opus"), "rb");
         if (!f) { printf("ERR no take %03d\n", num); return; }
         fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
-        printf("#FILE %03d.wav %ld\n", num, sz);
+        printf("#FILE %03d.opus %ld\n", num, sz);
         static unsigned char in[540], out[800];
         size_t n, olen;
         while ((n = fread(in, 1, sizeof in, f)) > 0) {
@@ -433,7 +433,12 @@ static void c_memo(int argc, char** argv) {
         if (!memo_url_set()) { printf("ERR memo_url not set\n"); return; }
         memo_sync_submit(); printf("sync queued (wait for #EVT memo sync)\n"); return;
     }
-    if (!strcmp(sub, "del") && argc > 2) { fputs(memo_delete(atoi(argv[2])) ? "ok\n" : "ERR no such take\n", stdout); return; }
+    if (!strcmp(sub, "del") && argc > 2) {   // "del last": the newest take (test scripts clean up after themselves)
+        int num = atoi(argv[2]);
+        if (!strcmp(argv[2], "last")) { static TakeInfo all[64]; int n = memo_list(all, 64); num = n ? all[n - 1].num : -1; }
+        fputs(num > 0 && memo_delete(num) ? "ok\n" : "ERR no such take\n", stdout);
+        return;
+    }
     if (!strcmp(sub, "play") && argc > 2) { fputs(play_start(atoi(argv[2])) ? "playing\n" : "ERR busy\n", stdout); return; }
     printf("usage: memo ls | get <n> | rec <s> | stop | up | del <n> | play <n>\n");
 }
@@ -459,5 +464,5 @@ void memo_apps_register() {
         closedir(d);
     }
     memo_refresh_queue();
-    cli_register("memo", c_memo, "memo ls|get <n>|rec <s>|stop|up|del <n>|play <n>");
+    cli_register("memo", c_memo, "memo ls|get <n>|rec <s>|stop|up|del <n>|del last|play <n>");
 }

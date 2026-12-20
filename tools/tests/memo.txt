@@ -1,3 +1,4 @@
+cfg seti memo_auto 0
 open memo.rec
 sleep 1.5
 shot hw/shots/m/01-rec-idle.png
@@ -15,6 +16,10 @@ key a tap
 sleep 1
 shot hw/shots/m/04-playing.png
 key a tap
+sleep 0.5
+memo del last
+memo del last
+memo ls
 open memo.sync
 shot hw/shots/m/05-sync.png
 open glance.planes
@@ -36,4 +41,5 @@ open grove.cont
 shot hw/shots/m/12-cont.png
 home
 shot hw/shots/m/13-home.png
+cfg seti memo_auto 1
 stat

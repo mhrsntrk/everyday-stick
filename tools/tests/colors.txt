@@ -11,11 +11,15 @@ shot hw/shots/c/04.png
 open utils.db
 sleep 2
 shot hw/shots/c/05.png
+cfg seti memo_auto 0
 open memo.rec
 key a down
 sleep 2
 shot hw/shots/c/06.png
 key a up
+sleep 1
+memo del last
+cfg seti memo_auto 1
 open ir.tv
 shot hw/shots/c/07.png
 open ble.trackers
