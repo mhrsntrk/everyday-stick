@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (2026-12-20)
+
+- Deleting a memo while it plays stops playback first; before, the delete failed because the file
+  was still open.
+
 ## 0.3.0 (2026-12-20)
 
 - Voice memos are recorded as Opus (16 kbps, about 2 KB per second) instead of IMA ADPCM: about
