@@ -46,13 +46,15 @@ so a plain `static` buffer lives in PSRAM. Anything touched from an ISR, the lig
 flash-disabled code must be `DRAM_ATTR`. Keep `stat` big= (largest internal block) above 60 KB
 after every change; the Wi-Fi and TLS stacks need it.
 
-**One radio owner.** Wi-Fi and BLE share the antenna. Apps take it through the radio owner in
-`core/sys.cpp` and give it back in `leave()`. Do not call `esp_wifi_*` or NimBLE start/stop
-directly from an app.
+**One radio at a time.** Wi-Fi and BLE share the antenna and `g_radio` (`core/sys.h`) says which
+one is up. Apps bring Wi-Fi up through `wifi_up()` / `wifi_connect_known()` and BLE through
+`apps/ble_core.h`, and drop it in `leave()` (`radio_owner_ok()` in `apps/xmod.h` tells a background
+job whether it may). Do not call `esp_wifi_*` or start NimBLE directly from an app.
 
-**Never block the UI loop.** Network and BLE work runs on jobs (`netjob_submit`) on core 1;
-results reach the UI with `ui_post`. The main loop is on the task watchdog (15 s) because the
-power key is firmware-owned: a stalled loop reboots, which is the escape hatch.
+**Never block the UI loop.** Network work runs as jobs off the UI thread (`netjob_submit()` in
+`apps/xmod.h`, or the Wi-Fi module's own workers on core 1); results reach the UI with `ui_post()`.
+The main loop is on the task watchdog (15 s) because the power key is firmware-owned: a stalled
+loop reboots, which is the escape hatch.
 
 **I2C belongs to the UI thread.** The PMIC, IMU, RTC and codec share one bus. Callbacks from
 NimBLE or esp_timer hand work to the UI thread with `ui_post`.
