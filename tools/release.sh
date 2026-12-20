@@ -11,6 +11,8 @@ TAG="v$VER"
 git fetch -q --tags origin
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && { echo "$TAG already exists, bump firmware/version.txt"; exit 1; }
 tools/build.sh
+# The version is baked in at configure time: refuse to publish an image that does not carry it.
+strings firmware/build/everyday-stick.bin | grep -qx "$VER" || { echo "image does not carry version $VER"; exit 1; }
 source ~/esp/esp-idf-v5.5.7/export.sh >/dev/null 2>&1
 espsecure.py verify_signature --version 2 --keyfile firmware/signing_key.pem firmware/build/everyday-stick.bin | grep -q "verification successful" \
   || { echo "signature check failed"; exit 1; }
