@@ -71,7 +71,7 @@ There is no host test suite: the device is the test bench. After a change, flash
 suites that touch it (all of them after a core change):
 
 ```sh
-for t in ble ble_detect ble_follow features wifi utils utils_func memo ir colors night; do
+for t in ble ble_detect ble_follow features wifi utils utils_func memo ir colors night power; do
   tools/py run tools/tests/$t.txt > /tmp/$t.log 2>&1; echo "$t rc=$?"
 done
 grep -aE "^E \(|Guru|abort|assert" /tmp/*.log

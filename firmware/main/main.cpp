@@ -10,6 +10,8 @@
 #include "apps.h"
 #include "ir_core.h"
 #include "battlog.h"
+#include "lowbatt.h"
+#include "saver.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -165,7 +167,7 @@ static void poll_pwrkey(uint32_t now) {
 // ---------- status LED ----------
 // The green LED (PM1 LED_EN, on/off only) is off while the screen is on. With the screen off it gives a
 // short pulse every 30 s so the stick visibly is alive without a constant light. cfg "led": 0 off, 1 pulse, 2 on.
-static void led_tick(uint32_t now) {
+static bool led_tick(uint32_t now) {   // true while a pulse is lit
     static int8_t lit = -1;
     static uint32_t pulse_at = 0;
     int mode = cfg_get_int("led", 1);
@@ -177,6 +179,7 @@ static void led_tick(uint32_t now) {
         want = now - pulse_at < 30;
     }
     if (want != (lit == 1)) { M5.Power.M5pm1.setLedEnLevel(want); lit = want; }
+    return want && mode != 2;
 }
 
 extern "C" void app_main() {
@@ -226,6 +229,7 @@ extern "C" void app_main() {
     cli_start();
     battlog_init();
     pwrkey_init();
+    saver_init();
     nav_home();
     power_activity();
     printf("#BOOT everyday-stick %s\n", FW_VERSION);
@@ -249,7 +253,8 @@ extern "C" void app_main() {
         }
         poll_buttons();
         poll_pwrkey(now);
-        led_tick(now);
+        saver_tick(now);
+        bool pulse = led_tick(now);
         Key k;
         while (xQueueReceive(s_keyq, &k, 0) == pdTRUE) {
             bool was_off = power_screen_off();
@@ -276,9 +281,12 @@ extern "C" void app_main() {
         fflush(stdout);   // #EVT lines from key handlers and ticks reach the host promptly
         power_loop(now);
         battlog_tick(now);
+        lowbatt_tick(now);
         notify_keepalive(now);
         // Wait for the next LVGL timer, but poll keys at least every 10 ms (25 ms with the screen off).
         uint32_t wait = off ? 25 : (next < 5 ? 5 : next > 10 ? 10 : next);
-        vTaskDelay(pdMS_TO_TICKS(wait));
+        // Standby saver: keys interrupt the wait, so 100 ms is enough (next = LVGL's own timers).
+        if (off && saver_on() && saver_keys_armed() && !pulse) wait = next < 25 ? 25 : next > 100 ? 100 : next;
+        saver_wait(wait);
     }
 }

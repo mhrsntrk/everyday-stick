@@ -1,0 +1,40 @@
+# Low-battery guard (faked readings, nothing powers off) and standby saver on USB (forced: no light sleep there).
+# Expect: warn15 twice (each batt fake starts a new discharge), warn5 and off once; saver on=1 keys_armed=1; loops near 10/s; fifo=1 with fifo_n growing
+# about 25/s and mean near 1.00 g; everything back to on=0 fifo=0 after a key.
+home
+batt fake 3500
+sleep 2
+batt fake 3400
+sleep 4
+shot hw/shots/power/01-warn15.png
+batt fake 3320
+sleep 4
+shot hw/shots/power/02-warn5.png
+batt fake 3250
+sleep 5
+shot hw/shots/power/03-empty.png
+batt fake off
+sleep 0.5
+shot hw/shots/power/04-clear.png
+cfg seti dim_s 1
+cfg seti off_s 2
+nosleep off
+saver force
+sleep 5
+saver
+utils.state utils.steps
+perf 4000
+sleep 5
+utils.state utils.steps
+key b down
+sleep 0.5
+saver
+utils.state utils.steps
+utils.imu
+saver unforce
+nosleep on
+cfg del dim_s
+cfg del off_s
+batt sample
+batt flush
+stat

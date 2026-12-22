@@ -264,7 +264,7 @@ Every screen ends with a key strip naming what A (front key) and B (side key) do
 A 1px outlined word, 11px tall, 2px radius, in current colour: neutral (MESSAGES, INCOMING), Red Ink (REC, TWIN, OFF 1.2°), Print Green (PASSING, FLAT). Stamps state a verdict or a category; they are never buttons.
 
 ### Alert Banner
-The tracker alert: a 46px full-width Signal Red block directly under the title row, a 22px verdict word and an 11px detail line in Keycap White. The only red fill in the system.
+The tracker alert and the low-battery warning: a 46px full-width Signal Red block directly under the title row, a 22px verdict word and an 11px detail line in Keycap White. The only red fill in the system. The low-battery one overlays any screen for 8 s and takes no keys.
 
 ### Remote Keys
 The IR remote's on-screen keypad: 26px tall cells in a 3-column grid, 4px gaps, Keycap White fill, 1px ink outline, 2px radius. The cursor key fills orange with a day-ink outline.

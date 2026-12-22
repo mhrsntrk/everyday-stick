@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+
+- Low battery: a red banner at 15% and at 5%, and a clean power-off at 3.30 V instead of running the
+  cell flat. Never acts on USB or in the first minute after start-up. `cfg seti lowbatt_mv <mV>`
+  moves the power-off, 0 disables it.
+- Standby saver: with the screen off on battery, the main loop runs 10 times a second instead of 40
+  (a key press wakes it by interrupt), and background step counting reads the motion sensor's own
+  buffer once a second at low power, with the gyroscope off. `saver off` goes back to the old way.
+- `abtest on` alternates the saver every 20 minutes on battery, to measure what it saves.
+- Screen flicker when waking on battery: light sleep, which stops the backlight, now ends before the
+  screen lights instead of up to half a second later. `batt` shows `lit_sleeps`, which should stay 0.
+- Battery log: columns for the saver variant, loop count and Bluetooth link state; lines for low
+  battery. A log with the old columns is kept as `batt.1.csv`.
+
 ## 0.3.1 (2026-12-20)
 
 - Deleting a memo while it plays stops playback first; before, the delete failed because the file

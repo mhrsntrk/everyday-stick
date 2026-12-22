@@ -119,17 +119,24 @@ PowerInfo power_info() {
 }
 static uint32_t s_last_act = 0;
 static int s_bright_state = 2;  // 2 on, 1 dim, 0 off
+static DRAM_ATTR volatile bool s_lit = true;   // s_bright_state != 0, readable from the sleep path
 volatile uint32_t g_wakes = 0;
 static bool s_usb = true;       // assume USB until the first read: no light sleep before we know
 static uint32_t s_sleep_test_until = 0;
 int power_screen_state() { return s_bright_state; }
 bool power_usb() { return s_usb; }
+static void pm_apply(bool light_sleep);
 void power_activity() {
     s_last_act = now_ms();
     if (s_bright_state != 2) {
-        if (s_bright_state == 0) { M5.Display.wakeup(); g_wakes = g_wakes + 1; }
+        if (s_bright_state == 0) {
+            // Light sleep stops the backlight PWM: end it before the screen lights, not at the next
+            // power_loop() pass up to 500 ms later, or the screen flickers on wake.
+            if (power_light_sleep()) pm_apply(false);
+            M5.Display.wakeup(); g_wakes = g_wakes + 1;
+        }
         M5.Display.setBrightness(cfg_get_int("bright", 110));
-        s_bright_state = 2;
+        s_bright_state = 2; s_lit = true;
     }
 }
 bool power_screen_off() { return s_bright_state == 0; }
@@ -143,7 +150,7 @@ void power_loop(uint32_t now) {
     uint32_t idle = (now - s_last_act) / 1000;
     if (s_bright_state == 2 && idle >= (uint32_t)dim_s) { M5.Display.setBrightness(20); s_bright_state = 1; }
     if (s_bright_state == 1 && idle >= (uint32_t)off_s) {
-        if (!(g_dev_no_sleep && (g_ir_capture || s_usb))) { M5.Display.sleep(); s_bright_state = 0; }
+        if (!(g_dev_no_sleep && (g_ir_capture || s_usb))) { M5.Display.sleep(); s_bright_state = 0; s_lit = false; }
     }
     sleep_policy(now);
 }
@@ -172,11 +179,13 @@ void power_off() { battlog_flush(); M5.Display.sleep(); M5.Power.powerOff(); }
 // which is why it waits for the screen to be off.
 static DRAM_ATTR volatile uint64_t s_slept_us = 0;   // touched from the sleep path: internal RAM, not PSRAM
 static DRAM_ATTR volatile uint32_t s_sleeps = 0;
+static DRAM_ATTR volatile uint32_t s_lit_sleeps = 0; // sleeps with the screen lit: must stay 0
 static bool s_ls_on = false;
 #if CONFIG_PM_LIGHT_SLEEP_CALLBACKS
 static IRAM_ATTR esp_err_t on_sleep_exit(int64_t slept_us, void*) {
     s_slept_us = s_slept_us + (uint64_t)slept_us;
     s_sleeps = s_sleeps + 1;
+    if (s_lit) s_lit_sleeps = s_lit_sleeps + 1;
     return ESP_OK;
 }
 #endif
@@ -201,10 +210,11 @@ void power_cpu_policy() {
 #endif
 }
 bool power_light_sleep() { return s_ls_on; }
+uint32_t power_lit_sleeps() { return s_lit_sleeps; }
 void power_sleep_stats(uint64_t* us, uint32_t* n) { if (us) *us = s_slept_us; if (n) *n = s_sleeps; }
 void power_sleep_test(int seconds) {
     s_sleep_test_until = now_ms() + (uint32_t)seconds * 1000;
-    if (s_bright_state != 0) { M5.Display.sleep(); s_bright_state = 0; }
+    if (s_bright_state != 0) { M5.Display.sleep(); s_bright_state = 0; s_lit = false; }
 }
 static void sleep_policy(uint32_t now) {
     bool testing = s_sleep_test_until && (int32_t)(s_sleep_test_until - now) > 0;

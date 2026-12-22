@@ -221,23 +221,9 @@ static void st_add(int n) {
     struct tm tm;
     if (u_local(&tm, 0)) stp.hours[tm.tm_hour] += n;
 }
-void utils_steps_sample() {
-    if (!stp.open && !st_bg()) return;
-    if (g_ir_capture) return;   // internal I2C traffic puts false pulses on the IR receiver
-    st_load();
-    if (time_valid()) {
-        int d = local_day();
-        if (d != stp.day) {
-            if (stp.day >= 0) stp.count = 0;
-            stp.day = d; memset(stp.hours, 0, sizeof stp.hours); stp.dirty = true;
-        }
-    }
-    float ax, ay, az;
-    if (!u_accel(&ax, &ay, &az)) return;
-    float m = sqrtf(ax * ax + ay * ay + az * az);
+static void steps_feed(float m, uint32_t t) {   // one 25 Hz sample: |a| in g, taken at t
     stp.lp += 0.35f * (m - stp.lp);
     stp.mean += 0.02f * (m - stp.mean);
-    uint32_t t = now_ms();
     if (!stp.above && stp.lp > stp.mean + 0.10f) {
         stp.above = true;
         uint32_t dt = t - stp.last_step;
@@ -252,7 +238,70 @@ void utils_steps_sample() {
             }
         }
     } else if (stp.above && stp.lp < stp.mean + 0.02f) stp.above = false;
-    if (stp.dirty && t - stp.last_save > 120000) utils_steps_save();
+}
+
+// Standby: the BMI270 samples the accelerometer at 25 Hz in low-power mode into its own FIFO (gyro off) and the
+// once-a-second timer drains it, instead of an I2C read every 40 ms with both sensors at full power.
+#define IMU_ADDR 0x68
+#define IMU_HZ 400000
+static bool s_fifo = false;
+static uint32_t s_fifo_n = 0;   // samples drained since boot
+static uint8_t s_imu_saved[3];   // ACC_CONF, FIFO_CONFIG_1, PWR_CTRL
+static float s_imu_g = 8.0f / 32768;
+static bool imu_wr(uint8_t r, uint8_t v) { return M5.In_I2C.writeRegister8(IMU_ADDR, r, v, IMU_HZ); }
+void utils_steps_fifo(bool on) {
+    if (on == s_fifo || !M5.Imu.isEnabled()) return;
+    static const uint8_t reg[3] = {0x40, 0x49, 0x7D};
+    s_fifo = on;
+    if (on) {
+        for (int i = 0; i < 3; i++) s_imu_saved[i] = M5.In_I2C.readRegister8(IMU_ADDR, reg[i], IMU_HZ);
+        s_imu_g = (float)(2 << (M5.In_I2C.readRegister8(IMU_ADDR, 0x41, IMU_HZ) & 3)) / 32768;
+        if (!stp.open && !st_bg()) { imu_wr(0x7D, 0x00); return; }   // nobody counts: everything off
+        imu_wr(0x7D, 0x04);   // accelerometer only
+        imu_wr(0x40, 0x26);   // 25 Hz, average of 4, low power
+        imu_wr(0x49, 0x40);   // FIFO: accelerometer frames, no headers
+        imu_wr(0x7E, 0xB0);   // flush
+    } else {
+        for (int i = 0; i < 3; i++) imu_wr(reg[i], s_imu_saved[i]);
+    }
+}
+static void steps_drain() {
+    uint8_t l[2];
+    if (!M5.In_I2C.readRegister(IMU_ADDR, 0x24, l, 2, IMU_HZ)) return;
+    int n = (l[0] | (l[1] & 0x3F) << 8) / 6;
+    uint32_t now = now_ms();
+    static uint8_t b[32 * 6];
+    while (n > 0) {
+        int k = n > 32 ? 32 : n;
+        if (!M5.In_I2C.readRegister(IMU_ADDR, 0x26, b, k * 6, IMU_HZ)) return;
+        for (int i = 0; i < k; i++) {
+            int16_t v[3]; memcpy(v, b + i * 6, 6);
+            if (v[0] == -32768) continue;   // empty frame
+            float x = v[0] * s_imu_g, y = v[1] * s_imu_g, z = v[2] * s_imu_g;
+            steps_feed(sqrtf(x * x + y * y + z * z), now - (uint32_t)(n - 1 - i) * 40);
+        }
+        n -= k;
+        s_fifo_n += k;
+    }
+}
+void utils_steps_sample() {
+    if (!stp.open && !st_bg()) return;
+    if (g_ir_capture) return;   // internal I2C traffic puts false pulses on the IR receiver
+    st_load();
+    if (time_valid()) {
+        int d = local_day();
+        if (d != stp.day) {
+            if (stp.day >= 0) stp.count = 0;
+            stp.day = d; memset(stp.hours, 0, sizeof stp.hours); stp.dirty = true;
+        }
+    }
+    if (s_fifo) steps_drain();
+    else {
+        float ax, ay, az;
+        if (!u_accel(&ax, &ay, &az)) return;
+        steps_feed(sqrtf(ax * ax + ay * ay + az * az), now_ms());
+    }
+    if (stp.dirty && now_ms() - stp.last_save > 120000) utils_steps_save();
 }
 static int st_cadence() {
     if (stp.nt < 3 || now_ms() - stp.times[stp.nt - 1] > 3000) return 0;
@@ -302,7 +351,7 @@ static bool steps_key(Key k) {
     return false;
 }
 static void steps_tick(uint32_t) { st_render(); }
-void st_steps() { st_load(); printf("#EVT utils.steps count=%d cadence=%d bg=%d day=%d\n", stp.count, st_cadence(), st_bg(), stp.day); }
+void st_steps() { st_load(); printf("#EVT utils.steps count=%d cadence=%d bg=%d day=%d fifo=%d fifo_n=%u mean=%.2f\n", stp.count, st_cadence(), st_bg(), stp.day, s_fifo, (unsigned)s_fifo_n, stp.mean); }
 const App UAPP_STEPS = {"utils.steps", "STEPS", U_MOD, steps_enter, steps_leave, steps_key, steps_tick, false, 500};
 
 // =====================================================================

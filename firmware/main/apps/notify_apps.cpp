@@ -317,9 +317,10 @@ void notify_gap_event(struct ble_gap_event* e) {
 static bool s_svc_on = false;
 static volatile bool s_restart_posted = false;
 static esp_timer_handle_t s_wd;
+static volatile bool s_paused = false;
 static void svc_start(void* = nullptr) {
     s_restart_posted = false;
-    if (!s_notify_on) return;
+    if (!s_notify_on || s_paused) return;
     blec_set_battery(power_info().pct);
     if (blec_acquire(BLEC_NOTIFY)) { blec_periph_want(BLEC_NOTIFY, true); s_svc_on = true; }
     s_ver++;
@@ -330,8 +331,13 @@ static void svc_stop() {
 }
 static void wd_cb(void*) {
     // Timer task. Wi-Fi apps take the radio (core ble_down); bring ANCS back once the radio is free again.
-    if (s_notify_on && g_radio == R_NONE && !s_restart_posted) { s_restart_posted = true; ui_post(svc_start, nullptr); }
+    if (s_notify_on && !s_paused && g_radio == R_NONE && !s_restart_posted) { s_restart_posted = true; ui_post(svc_start, nullptr); }
     fetch_kick();
+}
+void notify_pause(bool on) {
+    if (on == s_paused) return;
+    s_paused = on;
+    if (on) svc_stop(); else svc_start();
 }
 static void wd_run(bool on) {   // the 2 s watchdog runs only while the service is on
     if (!s_wd) return;
@@ -452,7 +458,7 @@ static void render() {
 // Without this, notifications stayed off until the NOTIFY screen was opened again.
 void notify_keepalive(uint32_t now) {
     static uint32_t last = 0;
-    if (!s_notify_on || now - last < 3000) return;
+    if (!s_notify_on || s_paused || now - last < 3000) return;
     last = now;
     if (g_radio != R_NONE || netjob_busy()) return;
     const App* a = nav_current();

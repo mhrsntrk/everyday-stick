@@ -7,3 +7,5 @@ void battlog_init();             // after fs_init and time_init: writes the boot
 void battlog_tick(uint32_t now); // every main-loop pass: cheap accounting, samples once a period
 void battlog_key();              // a physical key press
 void battlog_flush();            // write buffered lines now
+void battlog_note(const char* line);   // append an event line ("#..." with newline)
+void battlog_split(uint32_t now);      // close the current period early, before a mode changes

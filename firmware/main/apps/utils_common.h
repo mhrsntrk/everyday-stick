@@ -46,6 +46,8 @@ void u_bigpair_set(BigPair& b, const char* big, const char* small);
 const char* u_off_str(int min);
 
 // ---- background (global lv_timer in utils_apps.cpp) ----
+void utils_steps_fifo(bool on);  // standby step counting from the IMU FIFO
+void utils_imu_low(bool on);     // the same plus the matching sample timer
 void utils_alarm_poll();         // 1 Hz: alarm / timer / pomodoro end; pushes the app (not over a modal)
 void utils_steps_sample();       // 25 Hz step detector (background)
 void utils_steps_save();

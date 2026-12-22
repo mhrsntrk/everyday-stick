@@ -144,7 +144,12 @@ void utils_alarm_poll() {
     ui_post(push_cb, (void*)which);
 }
 static void bg_1s(lv_timer_t*) { utils_alarm_poll(); }
+static lv_timer_t* s_steps_tmr;
 static void bg_steps(lv_timer_t*) { utils_steps_sample(); }
+void utils_imu_low(bool on) {
+    utils_steps_fifo(on);
+    if (s_steps_tmr) { lv_timer_set_period(s_steps_tmr, on ? 1000 : 40); lv_timer_reset(s_steps_tmr); }
+}
 
 // ---------------- CLI ----------------
 struct StateFn { const App* app; void (*fn)(); };
@@ -187,5 +192,5 @@ void utils_apps_register() {
     cli_register("utils.imu", c_imu, "utils.imu x y z (fake accel g) | off | (read)");
     cli_register("utils.ff", c_ff, "utils.ff <sec> skew utils clock | reset");
     lv_timer_create(bg_1s, 1000, nullptr);
-    lv_timer_create(bg_steps, 40, nullptr);
+    s_steps_tmr = lv_timer_create(bg_steps, 40, nullptr);
 }

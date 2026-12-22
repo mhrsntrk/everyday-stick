@@ -28,6 +28,7 @@ void power_cpu_policy();   // once at boot: DFS 240 MHz busy / 80 MHz idle
 int  power_screen_state();      // 2 on, 1 dim, 0 off
 bool power_usb();               // cached VBUS state, refreshed every 2 s
 bool power_light_sleep();       // automatic light sleep currently allowed
+uint32_t power_lit_sleeps();    // light sleeps with the screen lit since boot: anything but 0 is a flicker bug
 void power_sleep_stats(uint64_t* slept_us, uint32_t* count);   // totals since boot
 void power_sleep_test(int seconds);   // dev: screen off + light sleep even on USB (USB console drops meanwhile)
 extern volatile uint32_t g_wakes;     // screen off -> on transitions since boot

@@ -553,6 +553,12 @@ void blec_release(uint8_t who) {
 // Peripheral role
 // =====================================================================
 static int link_idx(uint16_t h) { for (int i = 0; i < 2; i++) if (s_links[i] == h) return i; return -1; }
+void blec_link_params(int* itvl_ms, int* latency) {
+    *itvl_ms = *latency = 0;
+    if (!blec_ready()) return;
+    struct ble_gap_conn_desc d;
+    for (auto h : s_links) if (h != 0xFFFF && ble_gap_conn_find(h, &d) == 0) { *itvl_ms = d.conn_itvl * 5 / 4; *latency = d.conn_latency; return; }
+}
 int blec_periph_links() { int n = 0; for (auto l : s_links) if (l != 0xFFFF) n++; return n; }
 int blec_periph_encrypted() { int n = 0; for (int i = 0; i < 2; i++) if (s_links[i] != 0xFFFF && s_link_enc[i]) n++; return n; }
 int blec_periph_conn(int i) { return (i >= 0 && i < 2 && s_links[i] != 0xFFFF) ? s_links[i] : -1; }

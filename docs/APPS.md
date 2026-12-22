@@ -128,4 +128,14 @@ Rules that keep it there:
 - DFS 240/80 MHz with no lock of our own: FreeRTOS boosts a busy core. No light sleep (USB console, key wake).
 - PSRAM 80 MHz, I-cache 32 KB, D-cache 64 B lines. The SPI push (13.3 ms at 40 MHz) is the redraw floor.
 - `fmt()` keeps one buffer ring per core; Wi-Fi jobs run on core 1.
+- Standby saver (`core/saver.cpp`): screen off, on battery, and one of the apps in `quiet_app()` open. The loop
+  waits up to 100 ms; keys A and B wake it through a level interrupt that is also a light-sleep wake source. The
+  BMI270 samples at 25 Hz into its FIFO with the gyro off, and `utils_steps_sample()` drains it once a second.
+  An LVGL timer shorter than 100 ms still sets the pace, so do not leave one running in the background. On USB,
+  `saver force` turns it on without light sleep.
+- Low battery (`core/lowbatt.cpp`): smoothed millivolts, warnings at 3420 and 3340 mV, power-off at 3300 mV
+  (cfg `lowbatt_mv`). The banner lives on `lv_layer_top()` and never takes keys or interrupts an app; the
+  power-off runs the open app's `leave()` first. `batt fake <mv>` drives it on USB without powering off.
+- Comparing power settings: `abtest on`, a day on battery, then compare the voltage slope per `var` in
+  `batt dump`. Wakes per second alone do not predict drain.
 - Wi-Fi apps leave in under ~200 ms: jobs sleep in 100 ms slices (`wf_sleep`) and `wf_stop` disconnects.

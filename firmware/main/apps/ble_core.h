@@ -81,6 +81,7 @@ int  blec_rssi_bars(int rssi);                          // 0..4
 
 // ---------------- peripheral (advertising + links) ----------------
 void blec_periph_want(uint8_t who, bool on);   // BLEC_NOTIFY / BLEC_MEDIA; advertise while anyone wants it
+void blec_link_params(int* itvl_ms, int* latency);   // first peripheral link, zeros without one
 int  blec_periph_links();                      // connected peers (peripheral role)
 int  blec_periph_encrypted();                  // of which encrypted
 bool blec_periph_advertising();
