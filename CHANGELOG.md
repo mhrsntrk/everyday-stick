@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (2026-12-22)
+
+- The screen no longer goes dark for a moment right after a key press or while a timer rings: activity
+  newer than the start of the loop pass was read as a very long idle time.
+
 ## 0.4.0 (2026-12-22)
 
 - Low battery: a red banner at 15% and at 5%, and a clean power-off at 3.30 V instead of running the

@@ -147,7 +147,10 @@ void power_loop(uint32_t now) {
     last = now;
     if (!last_usb || now - last_usb >= 2000) { last_usb = now; s_usb = power_info().usb; }
     int dim_s = cfg_get_int("dim_s", 20), off_s = cfg_get_int("off_s", 45);
-    uint32_t idle = (now - s_last_act) / 1000;
+    // `now` is from the start of the loop pass, so activity in this pass is newer: without the clamp the
+    // difference wraps and the screen goes dark right after the key that lit it.
+    int32_t since = (int32_t)(now - s_last_act);
+    uint32_t idle = since > 0 ? (uint32_t)since / 1000 : 0;
     if (s_bright_state == 2 && idle >= (uint32_t)dim_s) { M5.Display.setBrightness(20); s_bright_state = 1; }
     if (s_bright_state == 1 && idle >= (uint32_t)off_s) {
         if (!(g_dev_no_sleep && (g_ir_capture || s_usb))) { M5.Display.sleep(); s_bright_state = 0; s_lit = false; }
